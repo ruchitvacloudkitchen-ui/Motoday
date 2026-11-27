@@ -36,7 +36,9 @@ export interface MustDoBoxItem {
   boxNumber: 1 | 2 | 3;
   text: string;
   done: boolean;
-  pastelTone: 'peach' | 'lavender' | 'sky';
+  pastelTone: 'peach' | 'mint' | 'lavender' | 'sky';
+  emoji?: string;
+  photoDataUrl?: string;
   reminderAtMs?: number;
   reminderLabel?: string;
   reminderTriggered?: boolean;
@@ -84,6 +86,73 @@ export const NEON_MANIFESTATION_COLOURS: string[] = [
   '#B026FF', // 6. Neon purple
   '#CCFF00', // 7. Neon lime
   '#1F51FF', // 8. Neon blue
+];
+
+export interface NeonWavePalette {
+  name: string;
+  wave1: string;
+  wave2: string;
+  base: string;
+  morningBase: string;
+}
+
+export const NEON_WAVE_PALETTES: NeonWavePalette[] = [
+  {
+    name: 'Pink',
+    wave1: '#FF2EC4',
+    wave2: '#B026FF',
+    base: '#1A0033',
+    morningBase: '#FDF4FF',
+  },
+  {
+    name: 'Green',
+    wave1: '#39FF14',
+    wave2: '#00F0FF',
+    base: '#001F1A',
+    morningBase: '#F0FDF9',
+  },
+  {
+    name: 'Cyan',
+    wave1: '#00F0FF',
+    wave2: '#1F51FF',
+    base: '#00162B',
+    morningBase: '#F0F9FF',
+  },
+  {
+    name: 'Yellow',
+    wave1: '#FFF200',
+    wave2: '#FF6A00',
+    base: '#2B1A00',
+    morningBase: '#FFFBEB',
+  },
+  {
+    name: 'Orange',
+    wave1: '#FF6A00',
+    wave2: '#FF2EC4',
+    base: '#2B0A00',
+    morningBase: '#FFF5F0',
+  },
+  {
+    name: 'Purple',
+    wave1: '#B026FF',
+    wave2: '#1F51FF',
+    base: '#12002B',
+    morningBase: '#F5F3FF',
+  },
+  {
+    name: 'Lime',
+    wave1: '#CCFF00',
+    wave2: '#39FF14',
+    base: '#0F2200',
+    morningBase: '#F7FEE7',
+  },
+  {
+    name: 'Blue',
+    wave1: '#1F51FF',
+    wave2: '#00F0FF',
+    base: '#000B2B',
+    morningBase: '#EFF6FF',
+  },
 ];
 
 export function getMonthlyOrderPlan(date: Date = new Date()): MonthlyOrderPlan {
@@ -362,20 +431,23 @@ export const INITIAL_MUST_DOS: MustDoBoxItem[] = [
     text: 'Check Branch 2 kitchen stock',
     done: false,
     pastelTone: 'peach',
+    emoji: '🍲',
   },
   {
     id: 'md_2',
     boxNumber: 2,
-    text: 'Reply to top customer reviews',
+    text: 'Reply to customer reviews',
     done: false,
-    pastelTone: 'lavender',
+    pastelTone: 'mint',
+    emoji: '💬',
   },
   {
     id: 'md_3',
     boxNumber: 3,
     text: 'Save daily kitchen profit',
     done: false,
-    pastelTone: 'sky',
+    pastelTone: 'lavender',
+    emoji: '💰',
     carryOverText: 'Call packaging vendor today',
   },
 ];

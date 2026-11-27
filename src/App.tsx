@@ -13,6 +13,7 @@ import {
   INITIAL_DREAMS,
   INITIAL_MONEY_STATE,
   INITIAL_MUST_DOS,
+  MANIFESTATION_CARDS,
   getThemeByHour,
 } from './data/ruchitvaData';
 import { HomeScreen } from './components/TodayAndFocusScreens';
@@ -28,7 +29,8 @@ import {
 // ONLY 3 TABS: Home, Dreams, Money
 type TabId = 'home' | 'dreams' | 'money';
 
-const STORAGE_KEY = 'ruchitva_rising_darkglass_v6';
+const STORAGE_KEY = 'ruchitva_rising_darkglass_v7';
+const MANIFEST_STORAGE_KEY = 'ruchitva_manifest_banner_v1';
 
 interface PersistedState {
   weekdayTasks: DailyTask[];
@@ -36,6 +38,7 @@ interface PersistedState {
   sundayTasks: DailyTask[];
   mustDos: MustDoBoxItem[];
   mustDosDate: string;
+  mustDosDoneToday: number;
   dreams: DreamCardItem[];
   money: MoneyStateData;
   streak: number;
@@ -68,6 +71,47 @@ export function App() {
     { id: number; left: number; emoji: string; delay: number }[]
   >([]);
 
+  // Manifestation Card Index (controls the 8 Neon Wave Palettes on the Manifestation Banner Card)
+  const totalManifestCards = MANIFESTATION_CARDS.length || 1;
+  const todayDayNumber = Math.floor(Date.now() / 86400000);
+
+  const [manifestIndex, setManifestIndex] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(MANIFEST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          parsed.dayNumber === todayDayNumber &&
+          typeof parsed.index === 'number'
+        ) {
+          return parsed.index % totalManifestCards;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return todayDayNumber % totalManifestCards;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        MANIFEST_STORAGE_KEY,
+        JSON.stringify({
+          dayNumber: todayDayNumber,
+          index: manifestIndex,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [manifestIndex, todayDayNumber]);
+
+  const handleAdvanceManifestCard = useCallback(() => {
+    setManifestIndex((prev) => (prev + 1) % totalManifestCards);
+  }, [totalManifestCards]);
+
   // Update theme automatically by phone clock
   useEffect(() => {
     const updateClockTheme = () => {
@@ -90,21 +134,28 @@ export function App() {
 
         // Reset the 3 Must-Do boxes each new day; if yesterday had an unfinished box, show "Carry over?"
         if (parsed.mustDosDate && parsed.mustDosDate !== todayKey) {
-          const resetMustDos: MustDoBoxItem[] = storedMustDos.map((b) => ({
-            ...b,
-            text: '',
-            done: false,
-            reminderTime: undefined,
-            reminderTriggered: false,
-            carryOverText:
-              !b.done && b.text && b.text.trim().length > 0
-                ? b.text.trim()
-                : b.carryOverText,
-          }));
+          const resetMustDos: MustDoBoxItem[] = storedMustDos.map(
+            (b, idx) => ({
+              ...b,
+              boxNumber: (idx + 1) as 1 | 2 | 3,
+              pastelTone:
+                idx === 0 ? 'peach' : idx === 1 ? 'mint' : 'lavender',
+              text: '',
+              done: false,
+              reminderAtMs: undefined,
+              reminderLabel: undefined,
+              reminderTriggered: false,
+              carryOverText:
+                !b.done && b.text && b.text.trim().length > 0
+                  ? b.text.trim()
+                  : b.carryOverText,
+            })
+          );
           return {
             ...parsed,
             mustDos: resetMustDos,
             mustDosDate: todayKey,
+            mustDosDoneToday: 0,
           };
         }
 
@@ -112,6 +163,7 @@ export function App() {
           ...parsed,
           mustDos: storedMustDos,
           mustDosDate: todayKey,
+          mustDosDoneToday: parsed.mustDosDoneToday || 0,
           dreams: Array.isArray(parsed.dreams)
             ? parsed.dreams
             : INITIAL_DREAMS,
@@ -126,6 +178,7 @@ export function App() {
       sundayTasks: SUNDAY_TASKS,
       mustDos: INITIAL_MUST_DOS,
       mustDosDate: todayKey,
+      mustDosDoneToday: 0,
       dreams: INITIAL_DREAMS,
       money: INITIAL_MONEY_STATE,
       streak: 12,
@@ -150,11 +203,15 @@ export function App() {
         return {
           ...prev,
           mustDosDate: todayKey,
-          mustDos: prev.mustDos.map((b) => ({
+          mustDosDoneToday: 0,
+          mustDos: prev.mustDos.map((b, idx) => ({
             ...b,
+            boxNumber: (idx + 1) as 1 | 2 | 3,
+            pastelTone: idx === 0 ? 'peach' : idx === 1 ? 'mint' : 'lavender',
             text: '',
             done: false,
-            reminderTime: undefined,
+            reminderAtMs: undefined,
+            reminderLabel: undefined,
             reminderTriggered: false,
             carryOverText:
               !b.done && b.text && b.text.trim().length > 0
@@ -248,6 +305,57 @@ export function App() {
     }));
   };
 
+  // When Box 1 ("NOW") is ticked: "NEXT" slides up and becomes the big "NOW" box,
+  // "AFTER" becomes "NEXT", and a new empty "AFTER" box appears!
+  const handleCompleteFirstMustDo = useCallback(() => {
+    setState((prev) => {
+      const box2 = prev.mustDos[1];
+      const box3 = prev.mustDos[2];
+
+      const nextNowBox: MustDoBoxItem = box2
+        ? {
+            ...box2,
+            boxNumber: 1,
+            pastelTone: 'peach',
+          }
+        : {
+            id: `md_${Date.now()}_1`,
+            boxNumber: 1,
+            text: '',
+            done: false,
+            pastelTone: 'peach',
+          };
+
+      const nextNextBox: MustDoBoxItem = box3
+        ? {
+            ...box3,
+            boxNumber: 2,
+            pastelTone: 'mint',
+          }
+        : {
+            id: `md_${Date.now()}_2`,
+            boxNumber: 2,
+            text: '',
+            done: false,
+            pastelTone: 'mint',
+          };
+
+      const newAfterBox: MustDoBoxItem = {
+        id: `md_${Date.now()}_3`,
+        boxNumber: 3,
+        text: '',
+        done: false,
+        pastelTone: 'lavender',
+      };
+
+      return {
+        ...prev,
+        mustDosDoneToday: (prev.mustDosDoneToday || 0) + 1,
+        mustDos: [nextNowBox, nextNextBox, newAfterBox],
+      };
+    });
+  }, []);
+
   const handleUpdateDream = (id: string, updates: Partial<DreamCardItem>) => {
     setState((prev) => ({
       ...prev,
@@ -318,7 +426,7 @@ export function App() {
   const isDreamsTab = activeTab === 'dreams';
   const isDarkBottomBar = isDreamsTab || isNight;
 
-  // Deep teal-navy background with a soft glow on Dreams page
+  // Keep the calm pastel and dark glass style for the app background
   const appBgClass = isDreamsTab
     ? 'bg-[radial-gradient(circle_at_50%_12%,#0E4D64_0%,#051C28_55%,#020A10_100%)] text-[#F8FAFC]'
     : theme === 'night'
@@ -426,6 +534,10 @@ export function App() {
             onUpdateTask={handleUpdateTask}
             mustDos={state.mustDos}
             onUpdateMustDo={handleUpdateMustDo}
+            onCompleteFirstMustDo={handleCompleteFirstMustDo}
+            mustDosDoneToday={state.mustDosDoneToday || 0}
+            manifestIndex={manifestIndex}
+            onAdvanceManifestCard={handleAdvanceManifestCard}
             streak={state.streak}
             points={state.points}
             theme={theme}

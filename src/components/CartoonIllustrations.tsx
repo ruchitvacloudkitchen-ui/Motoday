@@ -477,9 +477,9 @@ export const CakeProgressCard: React.FC<CakeProgressCardProps> = ({
 };
 
 // 5. MANIFESTATION BANNER (on Home, right under the greeting)
-// Full width, soft gradient by time theme, small illustration (sun, star, or lotus),
-// ONE manifestation line in BIG bold text (>=28px, centre aligned), tap anywhere to advance with soft pop sound,
-// small dots at the bottom, remembers last shown line & picks first line of the day by day number.
+// Matches Image 1: soft blurry flowing gradient with 4 swirling colour clouds (21s-30s loops, transform only),
+// dark diagonal swirl area, fine SVG feTurbulence film-grain noise overlay (10% opacity),
+// 30% black overlay under text, and pure white font-weight 800 >=28px centred text with soft dark shadow.
 interface ManifestationBannerProps {
   theme: TimeThemeMode;
   cards: {
@@ -488,73 +488,63 @@ interface ManifestationBannerProps {
     line: string;
     symbol: 'sun' | 'star' | 'lotus';
   }[];
+  currentIndex: number;
+  onAdvanceCard: () => void;
   onPlayPop: () => void;
 }
 
-const MANIFEST_STORAGE_KEY = 'ruchitva_manifest_banner_v1';
+const CARD_BLOB_PALETTES = [
+  { wave1: '#B84DFF', wave2: '#3A1FD1', base: '#12002B' }, // 1. Violet
+  { wave1: '#FF2EC4', wave2: '#8A1FFF', base: '#1A0033' }, // 2. Pink
+  { wave1: '#00F0FF', wave2: '#1F51FF', base: '#00162B' }, // 3. Cyan
+  { wave1: '#39FF14', wave2: '#00B8A9', base: '#001F1A' }, // 4. Green
+  { wave1: '#FF6A00', wave2: '#FF2EC4', base: '#2B0A00' }, // 5. Orange
+  { wave1: '#FFF200', wave2: '#FF8A00', base: '#2B1A00' }, // 6. Yellow
+  { wave1: '#CCFF00', wave2: '#39FF14', base: '#0F2200' }, // 7. Lime
+  { wave1: '#1F51FF', wave2: '#00F0FF', base: '#000B2B' }, // 8. Blue
+];
 
 export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
-  theme,
   cards,
+  currentIndex,
+  onAdvanceCard,
   onPlayPop,
 }) => {
-  const total = cards.length || 1;
-  const todayDayNumber = Math.floor(Date.now() / 86400000);
+  const [isPaused, ReactSetIsPaused] = React.useState<boolean>(false);
+  const [reducedMotion, ReactSetReducedMotion] = React.useState<boolean>(false);
 
-  const [currentIndex, setCurrentIndex] = React.useState<number>(() => {
-    try {
-      const raw = localStorage.getItem(MANIFEST_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (
-          parsed &&
-          parsed.dayNumber === todayDayNumber &&
-          typeof parsed.index === 'number'
-        ) {
-          return parsed.index % total;
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-    // First line of the day is chosen by the day number
-    return todayDayNumber % total;
-  });
-
-  // Remember the last shown line in localStorage
   React.useEffect(() => {
-    try {
-      localStorage.setItem(
-        MANIFEST_STORAGE_KEY,
-        JSON.stringify({
-          dayNumber: todayDayNumber,
-          index: currentIndex,
-        })
-      );
-    } catch {
-      // ignore storage errors
-    }
-  }, [currentIndex, todayDayNumber]);
+    const onVis = () => ReactSetIsPaused(document.hidden);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    ReactSetReducedMotion(mq.matches);
+    const onMq = (e: MediaQueryListEvent) => ReactSetReducedMotion(e.matches);
 
+    document.addEventListener('visibilitychange', onVis);
+    mq.addEventListener('change', onMq);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      mq.removeEventListener('change', onMq);
+    };
+  }, []);
+
+  const total = cards.length || 1;
   const activeCard = cards[currentIndex % total] || cards[0];
-  const neonColor =
-    NEON_MANIFESTATION_COLOURS[
-      currentIndex % NEON_MANIFESTATION_COLOURS.length
-    ];
+  const palette =
+    CARD_BLOB_PALETTES[currentIndex % CARD_BLOB_PALETTES.length];
 
   const handleBannerTap = () => {
     onPlayPop();
-    setCurrentIndex((prev) => (prev + 1) % total);
+    onAdvanceCard();
   };
 
-  // Dark glass background (deep navy / black) so the card's own neon colour glows brightly
-  const bannerStyle: React.CSSProperties = {
-    background:
-      'linear-gradient(145deg, rgba(6, 11, 23, 0.96) 0%, rgba(11, 20, 38, 0.94) 100%)',
-    border: `1.5px solid ${neonColor}`,
-    boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 0 22px -4px ${neonColor}55, inset 0 0 18px ${neonColor}1F`,
-    backdropFilter: 'blur(18px)',
-  };
+  const bannerStyle = {
+    '--wave1': palette.wave1,
+    '--wave2': palette.wave2,
+    '--base': palette.base,
+    border: '1.5px solid rgba(255, 255, 255, 0.24)',
+    boxShadow:
+      '0 14px 36px -10px rgba(0, 0, 0, 0.5), 0 0 24px -6px var(--wave1)',
+  } as React.CSSProperties;
 
   return (
     <div
@@ -568,24 +558,141 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
         }
       }}
       style={bannerStyle}
-      className="w-full rounded-[30px] px-6 py-6 text-center cursor-pointer select-none transition-all duration-500 active:scale-[0.99] overflow-hidden"
+      className={`manifest-wave-card relative w-full rounded-[30px] px-6 py-7 text-center cursor-pointer select-none active:scale-[0.99] overflow-hidden ${
+        isPaused || reducedMotion ? 'waves-paused' : ''
+      }`}
     >
-      {/* Animated Inner Content (flips/slides smoothly on every tap) */}
+      {/* 1. IMAGE 1 STYLE: 4 LARGE BLURRED SWIRLING COLOUR CLOUDS + DARK SWIRL AREA */}
+      <svg
+        viewBox="0 0 600 320"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute -inset-[18%] w-[136%] h-[136%] pointer-events-none"
+      >
+        <defs>
+          <filter
+            id="cloudGaussianBlur"
+            x="-40%"
+            y="-40%"
+            width="180%"
+            height="180%"
+          >
+            <feGaussianBlur stdDeviation="44" />
+          </filter>
+
+          {/* Blob 1: Bright Highlight Cloud (Left / Lower-Left like Image 1) */}
+          <radialGradient id="blobGrad1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
+            <stop offset="35%" stopColor="var(--wave1)" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="var(--wave2)" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Blob 2: Second Neon Cloud (Right / Bottom-Right) */}
+          <radialGradient id="blobGrad2" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--wave2)" stopOpacity="0.95" />
+            <stop offset="65%" stopColor="var(--wave1)" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="var(--base)" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Blob 3: Upper Left Main Neon Cloud */}
+          <radialGradient id="blobGrad3" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--wave1)" stopOpacity="0.9" />
+            <stop offset="60%" stopColor="var(--wave2)" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="var(--base)" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Blob 4: Deep Dark Swirl Vein (keeps a dark area in the gradient like Image 1) */}
+          <radialGradient id="blobDarkSwirl" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--base)" stopOpacity="0.98" />
+            <stop offset="62%" stopColor="var(--base)" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="var(--base)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Base Deep Fill */}
+        <rect width="600" height="320" fill="var(--base)" />
+
+        {/* Blurred Colour Cloud Group */}
+        <g filter="url(#cloudGaussianBlur)">
+          {/* Cloud 1: Bright Glowing Left Swirl (21s loop) */}
+          <g className="card-blob-swirl-1">
+            <ellipse
+              cx="145"
+              cy="205"
+              rx="235"
+              ry="165"
+              fill="url(#blobGrad1)"
+            />
+          </g>
+
+          {/* Cloud 2: Rich Secondary Cloud on Right (25s loop) */}
+          <g className="card-blob-swirl-2">
+            <ellipse
+              cx="470"
+              cy="215"
+              rx="240"
+              ry="170"
+              fill="url(#blobGrad2)"
+            />
+          </g>
+
+          {/* Cloud 3: Upper-Left Ambient Cloud (28s loop) */}
+          <g className="card-blob-swirl-3">
+            <ellipse
+              cx="165"
+              cy="55"
+              rx="220"
+              ry="135"
+              fill="url(#blobGrad3)"
+            />
+          </g>
+
+          {/* Cloud 4: Dark Diagonal Swirl Pocket (30s loop — keeps high readability) */}
+          <g className="card-blob-swirl-4">
+            <ellipse
+              cx="355"
+              cy="105"
+              rx="230"
+              ry="145"
+              fill="url(#blobDarkSwirl)"
+            />
+          </g>
+        </g>
+      </svg>
+
+      {/* 2. FINE FILM-GRAIN NOISE TEXTURE OVERLAY (SVG feTurbulence at 10% opacity, matching Image 1) */}
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-11 mix-blend-overlay"
+      >
+        <filter id="manifestFineGrain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.82"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#manifestFineGrain)" />
+      </svg>
+
+      {/* 3. THIN DARK OVERLAY (30% BLACK) UNDER THE TEXT AREA */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/30 pointer-events-none"
+      />
+
+      {/* 4. FOREGROUND TEXT & SYMBOL (Pure white, weight 800, >=28px, centred, tight line height, dark soft shadow) */}
       <div
         key={currentIndex}
-        className="animate-manifest-card flex flex-col items-center justify-center space-y-3"
+        className="relative z-10 animate-manifest-card flex flex-col items-center justify-center space-y-3"
       >
-        {/* Small Illustration: Sun, Star, or Lotus glowing in the card's neon colour */}
-        <div
-          style={{
-            borderColor: `${neonColor}66`,
-            boxShadow: `0 0 14px ${neonColor}44`,
-          }}
-          className="w-11 h-11 rounded-full bg-white/5 border flex items-center justify-center transition-all duration-500"
-        >
+        {/* Small Illustration: Sun, Star, or Lotus in crisp white */}
+        <div className="w-11 h-11 rounded-full bg-black/25 backdrop-blur-md border border-white/35 flex items-center justify-center shadow-sm">
           {activeCard.symbol === 'sun' && (
-            <svg width="26" height="26" viewBox="0 0 32 32">
-              <circle cx="16" cy="16" r="7" fill={neonColor} />
+            <svg width="24" height="24" viewBox="0 0 32 32">
+              <circle cx="16" cy="16" r="7" fill="#FFFFFF" />
               {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
                 <line
                   key={deg}
@@ -593,7 +700,7 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
                   y1="3"
                   x2="16"
                   y2="6.5"
-                  stroke={neonColor}
+                  stroke="#FFFFFF"
                   strokeWidth="2.4"
                   strokeLinecap="round"
                   transform={`rotate(${deg} 16 16)`}
@@ -603,75 +710,67 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
           )}
 
           {activeCard.symbol === 'star' && (
-            <svg width="26" height="26" viewBox="0 0 32 32">
+            <svg width="24" height="24" viewBox="0 0 32 32">
               <path
                 d="M16 3 L19.2 11.6 L28 12.4 L21.2 18.2 L23.3 27 L16 22.2 L8.7 27 L10.8 18.2 L4 12.4 L12.8 11.6 Z"
-                fill={neonColor}
+                fill="#FFFFFF"
               />
             </svg>
           )}
 
           {activeCard.symbol === 'lotus' && (
-            <svg width="28" height="26" viewBox="0 0 36 32">
+            <svg width="26" height="24" viewBox="0 0 36 32">
               <path
                 d="M18 6 C22 12 22 20 18 25 C14 20 14 12 18 6 Z"
-                fill={neonColor}
+                fill="#FFFFFF"
               />
               <path
                 d="M18 25 C11 23 7 16 9 10 C13 13 16 18 18 25 Z"
-                fill={neonColor}
-                opacity="0.82"
+                fill="#FFFFFF"
+                opacity="0.88"
               />
               <path
                 d="M18 25 C25 23 29 16 27 10 C23 13 20 18 18 25 Z"
-                fill={neonColor}
-                opacity="0.82"
+                fill="#FFFFFF"
+                opacity="0.88"
               />
               <path
                 d="M18 25 C9 26 4 21 4 16 C9 17 14 20 18 25 Z"
-                fill={neonColor}
-                opacity="0.65"
+                fill="#FFFFFF"
+                opacity="0.72"
               />
               <path
                 d="M18 25 C27 26 32 21 32 16 C27 17 22 20 18 25 Z"
-                fill={neonColor}
-                opacity="0.65"
+                fill="#FFFFFF"
+                opacity="0.72"
               />
             </svg>
           )}
         </div>
 
-        {/* ONE Manifestation Line in BIG Bold Neon Glowing Text (at least 28px, max 10 words, centre aligned) */}
+        {/* ONE Manifestation Line: PURE WHITE, FONT WEIGHT 800, >= 28px, CENTRED, TIGHT LINE HEIGHT */}
         <p
           style={{
-            color: neonColor,
-            textShadow: `0 0 14px ${neonColor}88, 0 0 28px ${neonColor}33`,
+            color: '#FFFFFF',
+            textShadow: '0 2px 14px rgba(0, 0, 0, 0.55)',
           }}
-          className="text-[28px] sm:text-[31px] font-black leading-[1.22] tracking-tight max-w-sm mx-auto transition-colors duration-500"
+          className="font-rounded-bold text-[28px] sm:text-[31px] font-extrabold leading-[1.18] tracking-tight max-w-sm mx-auto text-white"
         >
           “{activeCard.line}”
         </p>
       </div>
 
-      {/* Small Dots at the Bottom Using That Card's Neon Colour */}
-      <div className="flex items-center justify-center gap-1.5 mt-5 flex-wrap max-w-xs mx-auto">
+      {/* Small Indicator Dots at the Bottom */}
+      <div className="relative z-10 flex items-center justify-center gap-1.5 mt-5 flex-wrap max-w-xs mx-auto">
         {cards.map((c, idx) => {
           const isActive = idx === currentIndex;
           return (
             <span
               key={c.id}
-              style={
-                isActive
-                  ? {
-                      backgroundColor: neonColor,
-                      boxShadow: `0 0 8px ${neonColor}`,
-                    }
-                  : {
-                      backgroundColor: `${neonColor}38`,
-                    }
-              }
               className={`rounded-full transition-all duration-300 ${
-                isActive ? 'w-4 h-1.5' : 'w-1.5 h-1.5'
+                isActive
+                  ? 'w-4 h-1.5 bg-white shadow-[0_1px_6px_rgba(0,0,0,0.5)]'
+                  : 'w-1.5 h-1.5 bg-white/40'
               }`}
             />
           );
