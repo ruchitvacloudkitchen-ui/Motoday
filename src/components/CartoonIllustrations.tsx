@@ -1,11 +1,7 @@
 import React from 'react';
-import {
-  TimeThemeMode,
-  NEON_MANIFESTATION_COLOURS,
-} from '../data/ruchitvaData';
+import { TimeThemeMode } from '../data/ruchitvaData';
 
-// 1. IMAGE 2 STYLE: NATURE LANDSCAPE HEADER (Mountains, Lake, Trees, Sun/Moon)
-// Sky changes with time: Morning = light blue & peach, Evening = soft orange & pink, Night = dark green-navy with moon
+// 1. TOP APP HEADER (Dark Obsidian Glass + Dot-Matrix Streak)
 interface NatureLandscapeHeaderProps {
   theme: TimeThemeMode;
   streak: number;
@@ -17,183 +13,59 @@ export const NatureLandscapeHeader: React.FC<NatureLandscapeHeaderProps> = ({
 }) => {
   const greeting =
     theme === 'morning'
-      ? 'Good morning, Srinivas'
+      ? 'Good morning,'
       : theme === 'evening'
-      ? 'Good evening, Srinivas'
-      : 'Good night, Srinivas';
-
-  const skyGradientId = `sky-${theme}`;
+      ? 'Good evening,'
+      : 'Good night,';
 
   return (
-    <div className="relative w-full rounded-[32px] overflow-hidden shadow-sm">
-      <svg
-        viewBox="0 0 400 185"
-        className="w-full h-44 sm:h-48 block select-none"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <defs>
-          <linearGradient id={skyGradientId} x1="0" y1="0" x2="0" y2="1">
-            {theme === 'morning' && (
-              <>
-                <stop offset="0%" stopColor="#D6ECFA" />
-                <stop offset="55%" stopColor="#F4E7DE" />
-                <stop offset="100%" stopColor="#FDE2D2" />
-              </>
-            )}
-            {theme === 'evening' && (
-              <>
-                <stop offset="0%" stopColor="#F9B895" />
-                <stop offset="55%" stopColor="#FAD2CC" />
-                <stop offset="100%" stopColor="#FCE7D8" />
-              </>
-            )}
-            {theme === 'night' && (
-              <>
-                <stop offset="0%" stopColor="#0E2233" />
-                <stop offset="60%" stopColor="#173747" />
-                <stop offset="100%" stopColor="#234B57" />
-              </>
-            )}
-          </linearGradient>
-        </defs>
+    <header className="flex items-center justify-between gap-3 pt-1 pb-0.5">
+      {/* Left: Circular Avatar + Crisp White Greeting */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#2E8BFF] to-[#A855F7] p-0.5 shadow-[0_0_18px_rgba(46,139,255,0.45)] shrink-0">
+          <div className="w-full h-full rounded-full bg-[#141422] flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 40 40" className="w-full h-full">
+              <circle cx="20" cy="40" r="15" fill="#1E293B" />
+              <circle cx="20" cy="17" r="7.5" fill="#D98A6C" />
+              <path
+                d="M12.5 16 C12.5 9.5, 27.5 9.5, 27.5 16 C25 13, 15 13, 12.5 16 Z"
+                fill="#0F172A"
+              />
+              <circle cx="17.5" cy="17" r="1" fill="#0F172A" />
+              <circle cx="22.5" cy="17" r="1" fill="#0F172A" />
+              <path
+                d="M17.5 20 Q20 22 22.5 20"
+                fill="none"
+                stroke="#0F172A"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+        </div>
 
-        {/* Sky */}
-        <rect width="400" height="185" fill={`url(#${skyGradientId})`} />
-
-        {/* Sun or Moon */}
-        {theme === 'night' ? (
-          <g transform="translate(315, 38)">
-            <circle cx="18" cy="18" r="16" fill="#FDE68A" opacity="0.95" />
-            <circle
-              cx="24"
-              cy="14"
-              r="14"
-              fill="#11283A"
-            />
-            <circle cx="-40" cy="8" r="1.5" fill="#FEF3C7" opacity="0.8" />
-            <circle cx="-90" cy="22" r="1.8" fill="#FEF3C7" opacity="0.6" />
-            <circle cx="48" cy="30" r="1.4" fill="#FEF3C7" opacity="0.7" />
-          </g>
-        ) : (
-          <g transform="translate(310, 44)">
-            <circle
-              cx="20"
-              cy="20"
-              r="28"
-              fill={theme === 'morning' ? '#FDE68A' : '#FB923C'}
-              opacity="0.28"
-            />
-            <circle
-              cx="20"
-              cy="20"
-              r="19"
-              fill={theme === 'morning' ? '#FCD34D' : '#F97316'}
-            />
-          </g>
-        )}
-
-        {/* Distant Soft Mountains */}
-        <path
-          d="M 0 135 Q 65 82 140 122 T 290 105 T 400 128 L 400 185 L 0 185 Z"
-          fill={
-            theme === 'night'
-              ? '#1D4350'
-              : theme === 'evening'
-              ? '#E59982'
-              : '#A8CFCB'
-          }
-          opacity="0.75"
-        />
-
-        {/* Mid Hills */}
-        <path
-          d="M 0 145 Q 110 102 220 138 T 400 125 L 400 185 L 0 185 Z"
-          fill={
-            theme === 'night'
-              ? '#14333E'
-              : theme === 'evening'
-              ? '#C97A6E'
-              : '#7FB5AE'
-          }
-        />
-
-        {/* Calm Lake Reflection at Bottom */}
-        <rect
-          x="0"
-          y="152"
-          width="400"
-          height="33"
-          fill={
-            theme === 'night'
-              ? '#0D232D'
-              : theme === 'evening'
-              ? '#E8A598'
-              : '#9AD0CA'
-          }
-        />
-        <line
-          x1="280"
-          y1="164"
-          x2="345"
-          y2="164"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinecap="round"
-          opacity="0.45"
-        />
-        <line
-          x1="295"
-          y1="172"
-          x2="330"
-          y2="172"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinecap="round"
-          opacity="0.35"
-        />
-
-        {/* Minimal Pine Trees Silhouette */}
-        <g
-          fill={
-            theme === 'night'
-              ? '#091921'
-              : theme === 'evening'
-              ? '#7C3E3B'
-              : '#3A746D'
-          }
-        >
-          <polygon points="38,118 28,152 48,152" />
-          <polygon points="56,126 48,152 64,152" />
-          <polygon points="365,120 355,152 375,152" />
-        </g>
-      </svg>
-
-      {/* Top Overlay: Serif Greeting on Left + Small Cream Flame Pill on Right */}
-      <div className="absolute top-4 left-5 right-5 flex items-start justify-between gap-2">
-        <div>
-          <h1
-            className={`font-serif-calm text-2xl sm:text-[26px] font-bold leading-tight ${
-              theme === 'night' ? 'text-amber-50' : 'text-[#1F2937]'
-            }`}
-          >
+        <div className="min-w-0">
+          <p className="text-xs font-medium leading-none text-white/55">
             {greeting}
+          </p>
+          <h1 className="text-lg font-bold tracking-tight truncate mt-0.5 text-white">
+            Srinivas
           </h1>
         </div>
+      </div>
 
-        {/* Small Cream Flame Pill ("12 days") */}
-        <div className="px-3.5 py-1.5 rounded-full bg-[#FFFDF9]/95 text-[#1F2937] shadow-sm flex items-center gap-1.5 shrink-0">
+      {/* Right: Dark Frosted Streak Pill with Dot-Matrix Numeral */}
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="h-11 px-4 rounded-full flex items-center gap-2 bg-white/[0.06] border border-white/15 backdrop-blur-xl text-white">
           <span className="text-sm">🔥</span>
-          <span className="text-xs font-extrabold tracking-tight">
-            {streak} days
-          </span>
+          <span className="font-dotmatrix text-sm font-bold">{streak}d</span>
         </div>
       </div>
-    </div>
+    </header>
   );
 };
 
-// 2. FLAT ILLUSTRATION ON THE RIGHT OF PASTEL CARDS (Image 1 & Image 2 style)
-// A soft circle badge with a calm character, sun, moon, sprout, or coin
+// 2. GLOSSY 3D / FLAT ILLUSTRATION ICON (Image 1 Chat/Calendar Aesthetic)
 interface PastelCardIllustrationProps {
   variant: 'calm' | 'sun' | 'moon' | 'coin' | 'sprout';
   size?: number;
@@ -207,7 +79,7 @@ export const PastelCardIllustration: React.FC<PastelCardIllustrationProps> = ({
     variant === 'calm'
       ? '#F7A08B'
       : variant === 'sun'
-      ? '#FCD34D'
+      ? '#FDE047'
       : variant === 'moon'
       ? '#A5B4FC'
       : variant === 'coin'
@@ -221,16 +93,12 @@ export const PastelCardIllustration: React.FC<PastelCardIllustrationProps> = ({
       viewBox="0 0 80 80"
       className="shrink-0 select-none overflow-visible"
     >
-      {/* Soft Circle Backdrop */}
       <circle cx="40" cy="40" r="34" fill={circleBg} opacity="0.88" />
 
       {variant === 'calm' && (
-        /* Person Sitting Calmly */
         <g>
-          {/* Head */}
           <circle cx="40" cy="27" r="8.5" fill="#4A3531" />
           <circle cx="40" cy="29" r="7.5" fill="#D98A6C" />
-          {/* Closed peaceful eyes */}
           <path
             d="M 36.5 29 Q 38 30.5 39.5 29"
             fill="none"
@@ -245,11 +113,7 @@ export const PastelCardIllustration: React.FC<PastelCardIllustrationProps> = ({
             strokeWidth="1.4"
             strokeLinecap="round"
           />
-          {/* Calm Torso & Crossed Legs */}
-          <path
-            d="M 27 54 C 28 40 52 40 53 54 Z"
-            fill="#FFFFFF"
-          />
+          <path d="M 27 54 C 28 40 52 40 53 54 Z" fill="#FFFFFF" />
           <ellipse cx="40" cy="55" rx="16" ry="5" fill="#2D6A64" />
         </g>
       )}
@@ -280,7 +144,7 @@ export const PastelCardIllustration: React.FC<PastelCardIllustrationProps> = ({
 
       {variant === 'coin' && (
         <g>
-          <circle cx="40" cy="40" r="18" fill="#FDE047" />
+          <circle cx="40" cy="40" r="18" fill="#FACC15" />
           <text
             x="40"
             y="46"
@@ -316,170 +180,185 @@ export const PastelCardIllustration: React.FC<PastelCardIllustrationProps> = ({
   );
 };
 
-// 3. IMAGE 1 STYLE: MEDITATING CHARACTER AT BOTTOM OF FOCUS SCREEN
+// 3. IMAGE 2 STYLE: LOTUS & MEDITATING EMBLEM FOR FOCUS & PROGRESS
 export const MeditatingPersonSVG: React.FC = () => {
   return (
     <svg
-      width="110"
-      height="95"
+      width="88"
+      height="72"
       viewBox="0 0 120 100"
       className="mx-auto select-none"
     >
-      {/* Soft Ground Shadow */}
-      <ellipse cx="60" cy="88" rx="38" ry="6" fill="#CBD5E1" opacity="0.45" />
-      {/* Hair & Head */}
-      <circle cx="60" cy="28" r="13" fill="#2D232E" />
-      <circle cx="60" cy="31" r="11" fill="#E09F83" />
-      {/* Peaceful Closed Eyes */}
       <path
-        d="M 54 31 Q 56.5 33 59 31"
-        fill="none"
-        stroke="#2D232E"
-        strokeWidth="1.6"
-        strokeLinecap="round"
+        d="M60 18 C72 36 72 60 60 76 C48 60 48 36 60 18 Z"
+        fill="rgba(255,255,255,0.9)"
       />
       <path
-        d="M 61 31 Q 63.5 33 66 31"
-        fill="none"
-        stroke="#2D232E"
-        strokeWidth="1.6"
-        strokeLinecap="round"
+        d="M60 76 C40 70 30 50 35 32 C46 40 54 56 60 76 Z"
+        fill="rgba(255,255,255,0.72)"
       />
-      {/* Gentle Smile */}
       <path
-        d="M 57 36 Q 60 38.5 63 36"
-        fill="none"
-        stroke="#2D232E"
-        strokeWidth="1.5"
-        strokeLinecap="round"
+        d="M60 76 C80 70 90 50 85 32 C74 40 66 56 60 76 Z"
+        fill="rgba(255,255,255,0.72)"
       />
-      {/* Relaxed Shirt */}
       <path
-        d="M 40 76 C 41 48 79 48 80 76 Z"
-        fill="#FDECE4"
+        d="M60 76 C34 80 18 65 18 50 C34 54 48 62 60 76 Z"
+        fill="rgba(255,255,255,0.45)"
       />
-      {/* Crossed Meditating Legs */}
-      <ellipse cx="60" cy="78" rx="28" ry="8.5" fill="#3B7A6C" />
+      <path
+        d="M60 76 C86 80 102 65 102 50 C86 54 72 62 60 76 Z"
+        fill="rgba(255,255,255,0.45)"
+      />
     </svg>
   );
 };
 
-// 4. PROGRESS CARD: "POINTS 40 / 100" WITH LAYER-BY-LAYER CAKE & SMALL PROGRESS RING ("5/13 TODAY")
+// 4. REFERENCE 2-COLUMN BENTO ROW:
+// Left: Smoke Obsidian Card (Dot-Matrix Points + Concentric Orbital Progress)
+// Right: Deep Magenta Radial Card (Focus CTA + White Arrow Circle + Dot Matrix)
 interface CakeProgressCardProps {
   points: number;
   doneCount: number;
   totalCount: number;
   isNight: boolean;
+  onQuickStartFocus?: () => void;
 }
 
 export const CakeProgressCard: React.FC<CakeProgressCardProps> = ({
   points,
   doneCount,
   totalCount,
-  isNight,
+  onQuickStartFocus,
 }) => {
   const clamped = Math.min(100, Math.max(0, points));
-  const donePct = Math.min(
-    100,
-    Math.round((doneCount / Math.max(1, totalCount)) * 100)
-  );
-
-  // SVG Ring params
-  const radius = 22;
-  const stroke = 4.5;
-  const normRadius = radius - stroke / 2;
-  const circumference = normRadius * 2 * Math.PI;
-  const dashOffset = circumference - (donePct / 100) * circumference;
-
-  // 5 Cake Layers (20 pts each)
-  const cakeLayers = [
-    { threshold: 20, color: '#FDE68A' }, // Sponge base
-    { threshold: 40, color: '#FBCFE8' }, // Strawberry cream
-    { threshold: 60, color: '#C4B5FD' }, // Lavender layer
-    { threshold: 80, color: '#A7F3D0' }, // Mint icing
-    { threshold: 100, color: '#FCA5A5' }, // Top cherry glaze
-  ];
+  const totalDots = 24;
+  const activeDots = Math.round((clamped / 100) * totalDots);
 
   return (
-    <div
-      className={`rounded-[28px] p-5 flex items-center justify-between gap-4 ${
-        isNight ? 'night-card' : 'pastel-lavender'
-      }`}
-    >
-      {/* Left: POINTS 40 / 100 + Layer-by-Layer Cake */}
-      <div className="space-y-2.5 flex-1">
-        <div className="text-xs font-extrabold uppercase tracking-wider opacity-70">
-          REWARD PROGRESS
-        </div>
-        <div className="text-2xl sm:text-3xl font-black tracking-tight">
-          POINTS {clamped} / 100
-        </div>
-
-        {/* Cake that fills layer by layer */}
-        <div className="flex items-center gap-2 pt-0.5">
-          <div className="flex flex-col-reverse gap-1 w-28">
-            {cakeLayers.map((layer, idx) => {
-              const active =
-                clamped >= layer.threshold || (idx === 0 && clamped > 0);
-              return (
-                <div
-                  key={layer.threshold}
-                  style={{
-                    backgroundColor: active
-                      ? layer.color
-                      : isNight
-                      ? 'rgba(255,255,255,0.12)'
-                      : 'rgba(255,255,255,0.65)',
-                  }}
-                  className="h-2.5 w-full rounded-full transition-all duration-500 shadow-2xs"
-                />
-              );
-            })}
-          </div>
-          <span className="text-2xl">🎂</span>
-        </div>
-      </div>
-
-      {/* Right: Small Round Progress Ring "5/13 TODAY" */}
-      <div className="flex flex-col items-center shrink-0">
-        <div className="relative w-14 h-14 flex items-center justify-center">
-          <svg height={radius * 2} width={radius * 2} className="-rotate-90">
-            <circle
-              stroke={isNight ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.75)'}
-              fill="transparent"
-              strokeWidth={stroke}
-              r={normRadius}
-              cx={radius}
-              cy={radius}
-            />
-            <circle
-              stroke="#2D8A6E"
-              fill="transparent"
-              strokeWidth={stroke}
-              strokeDasharray={`${circumference} ${circumference}`}
-              style={{ strokeDashoffset: dashOffset }}
-              strokeLinecap="round"
-              r={normRadius}
-              cx={radius}
-              cy={radius}
-            />
-          </svg>
-          <span className="absolute text-xs font-black">
-            {doneCount}/{totalCount}
+    <div className="grid grid-cols-2 gap-3">
+      {/* Left Card: Reference Dark Smoke Glass Card ("Points" & Concentric Orbit) */}
+      <div className="sss-smoke-card rounded-[28px] p-4 flex flex-col justify-between min-h-[188px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-white/85">Points</span>
+          <span className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-[10px] font-semibold text-white/75">
+            {doneCount}/{totalCount} tasks
           </span>
         </div>
-        <span className="text-[10px] font-extrabold uppercase tracking-wider opacity-65 mt-1">
-          TODAY
-        </span>
+
+        {/* Dot-Matrix Score + Orbital Ring */}
+        <div className="flex items-center justify-between gap-2 my-2">
+          <div>
+            <div className="font-dotmatrix text-3xl text-white leading-none">
+              {clamped}
+            </div>
+            <div className="text-[11px] font-medium text-white/50 mt-1">
+              of 100 pts 🎂
+            </div>
+          </div>
+
+          <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
+            <svg width="56" height="56" viewBox="0 0 56 56">
+              <circle
+                cx="28"
+                cy="28"
+                r="24"
+                fill="none"
+                stroke="rgba(255,255,255,0.14)"
+                strokeWidth="2"
+                strokeDasharray="2 4"
+              />
+              <circle
+                cx="28"
+                cy="28"
+                r="24"
+                fill="none"
+                stroke="#2E8BFF"
+                strokeWidth="2.5"
+                strokeDasharray="2 4"
+                strokeDashoffset={150 - (clamped / 100) * 150}
+                transform="rotate(-90 28 28)"
+              />
+              <circle
+                cx="28"
+                cy="28"
+                r="14"
+                fill="rgba(255,255,255,0.94)"
+              />
+              <text
+                x="28"
+                y="32"
+                textAnchor="middle"
+                fill="#09090B"
+                fontSize="10"
+                fontWeight="800"
+              >
+                {clamped}%
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        {/* Bottom Reference Dot Stepper + Dark Pill */}
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <div className="flex items-center gap-1">
+            {[0, 1, 2, 3].map((step) => (
+              <span
+                key={step}
+                className={`w-1.5 h-1.5 rounded-full ${
+                  clamped >= (step + 1) * 25 ? 'bg-white' : 'bg-white/25'
+                }`}
+              />
+            ))}
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-white/65">
+            In progress
+          </span>
+        </div>
       </div>
+
+      {/* Right Card: Reference Crimson-Magenta Radial Focus Card */}
+      <button
+        type="button"
+        onClick={onQuickStartFocus}
+        className="sss-magenta-card rounded-[28px] p-4 flex flex-col justify-between min-h-[188px] text-left active:scale-[0.98] transition-transform"
+      >
+        <div className="w-full flex items-start justify-between gap-2">
+          <div>
+            <span className="text-xs font-semibold text-white/80">
+              Deep Focus
+            </span>
+            <div className="text-base font-bold text-white leading-tight mt-0.5">
+              Start 25m
+            </div>
+          </div>
+
+          <span className="w-9 h-9 rounded-full bg-white text-[#09090B] flex items-center justify-center text-sm font-extrabold shrink-0 shadow-sm">
+            ↗
+          </span>
+        </div>
+
+        {/* Dot-Grid Progress Visual (Reference Left Magenta Card) */}
+        <div className="grid grid-cols-6 gap-1.5 py-2 w-full">
+          {Array.from({ length: totalDots }).map((_, idx) => (
+            <span
+              key={idx}
+              className={`w-1.5 h-1.5 rounded-full mx-auto ${
+                idx < activeDots ? 'bg-white' : 'bg-white/25'
+              }`}
+            />
+          ))}
+        </div>
+
+        <div className="w-full flex items-center justify-between text-[11px] font-semibold text-white/75">
+          <span>+20 pts bonus</span>
+          <span className="font-dotmatrix text-xs text-white">25:00</span>
+        </div>
+      </button>
     </div>
   );
 };
 
-// 5. MANIFESTATION BANNER (on Home, right under the greeting)
-// Matches Image 1: soft blurry flowing gradient with 4 swirling colour clouds (21s-30s loops, transform only),
-// dark diagonal swirl area, fine SVG feTurbulence film-grain noise overlay (10% opacity),
-// 30% black overlay under text, and pure white font-weight 800 >=28px centred text with soft dark shadow.
+// 5. MANIFESTATION BANNER (Electric Obsidian Glow + Slow Flowing Swirl Blobs + Listen TTS)
 interface ManifestationBannerProps {
   theme: TimeThemeMode;
   cards: {
@@ -494,14 +373,24 @@ interface ManifestationBannerProps {
 }
 
 const CARD_BLOB_PALETTES = [
-  { wave1: '#B84DFF', wave2: '#3A1FD1', base: '#12002B' }, // 1. Violet
-  { wave1: '#FF2EC4', wave2: '#8A1FFF', base: '#1A0033' }, // 2. Pink
-  { wave1: '#00F0FF', wave2: '#1F51FF', base: '#00162B' }, // 3. Cyan
-  { wave1: '#39FF14', wave2: '#00B8A9', base: '#001F1A' }, // 4. Green
-  { wave1: '#FF6A00', wave2: '#FF2EC4', base: '#2B0A00' }, // 5. Orange
-  { wave1: '#FFF200', wave2: '#FF8A00', base: '#2B1A00' }, // 6. Yellow
-  { wave1: '#CCFF00', wave2: '#39FF14', base: '#0F2200' }, // 7. Lime
-  { wave1: '#1F51FF', wave2: '#00F0FF', base: '#000B2B' }, // 8. Blue
+  { wave1: '#2E8BFF', wave2: '#6D28D9', base: '#06091A' }, // 1. Electric Cobalt & Deep Violet (Matches Reference)
+  { wave1: '#DB2777', wave2: '#7E22CE', base: '#160416' }, // 2. Crimson Magenta
+  { wave1: '#00C2D1', wave2: '#1F51FF', base: '#041226' }, // 3. Cyan
+  { wave1: '#B84DFF', wave2: '#3A1FD1', base: '#120826' }, // 4. Violet
+  { wave1: '#22C55E', wave2: '#0D9488', base: '#061C17' }, // 5. Emerald
+  { wave1: '#E67A19', wave2: '#9E5E30', base: '#211412' }, // 6. Sunset Amber
+  { wave1: '#84CC16', wave2: '#10B981', base: '#0E1C07' }, // 7. Lime
+  { wave1: '#3B82F6', wave2: '#6366F1', base: '#081029' }, // 8. Cobalt
+];
+
+const AFFIRMATION_LISTEN_LINES = [
+  'Hello! Do you want more money in your life?',
+  'Positive affirmations are short, happy sentences. When you say them again and again, your mind starts to believe them. Then you take better actions.',
+  'Now repeat after me.',
+  'Money will come to me.',
+  'I will attract more money.',
+  'I am ready to receive wealth.',
+  'Well done. Say these every morning.',
 ];
 
 export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
@@ -510,22 +399,106 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
   onAdvanceCard,
   onPlayPop,
 }) => {
-  const [isPaused, ReactSetIsPaused] = React.useState<boolean>(false);
-  const [reducedMotion, ReactSetReducedMotion] = React.useState<boolean>(false);
+  const [isPaused, setIsPaused] = React.useState<boolean>(false);
+  const [reducedMotion, setReducedMotion] = React.useState<boolean>(false);
+  const [isSpeaking, setIsSpeaking] = React.useState<boolean>(false);
+  const speechSessionRef = React.useRef<number>(0);
+  const activeUtteranceRef = React.useRef<SpeechSynthesisUtterance | null>(
+    null
+  );
+  const pauseTimerRef = React.useRef<number | null>(null);
+
+  const stopAffirmationSpeech = React.useCallback(() => {
+    speechSessionRef.current += 1;
+    if (pauseTimerRef.current !== null) {
+      window.clearTimeout(pauseTimerRef.current);
+      pauseTimerRef.current = null;
+    }
+    activeUtteranceRef.current = null;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore cancel error
+      }
+    }
+    setIsSpeaking(false);
+  }, []);
 
   React.useEffect(() => {
-    const onVis = () => ReactSetIsPaused(document.hidden);
+    const onVis = () => setIsPaused(document.hidden);
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    ReactSetReducedMotion(mq.matches);
-    const onMq = (e: MediaQueryListEvent) => ReactSetReducedMotion(e.matches);
+    setReducedMotion(mq.matches);
+    const onMq = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
 
     document.addEventListener('visibilitychange', onVis);
     mq.addEventListener('change', onMq);
     return () => {
       document.removeEventListener('visibilitychange', onVis);
       mq.removeEventListener('change', onMq);
+      stopAffirmationSpeech();
     };
-  }, []);
+  }, [stopAffirmationSpeech]);
+
+  const startAffirmationSpeech = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+
+    stopAffirmationSpeech();
+    const sessionId = speechSessionRef.current;
+    setIsSpeaking(true);
+
+    const speakLineAt = (idx: number) => {
+      if (speechSessionRef.current !== sessionId) return;
+      if (idx >= AFFIRMATION_LISTEN_LINES.length) {
+        activeUtteranceRef.current = null;
+        setIsSpeaking(false);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(
+        AFFIRMATION_LISTEN_LINES[idx]
+      );
+      utterance.lang = 'en-IN';
+      utterance.rate = 0.9;
+
+      const voices = window.speechSynthesis.getVoices();
+      const inVoice = voices.find((v) =>
+        v.lang.toLowerCase().startsWith('en-in')
+      );
+      if (inVoice) {
+        utterance.voice = inVoice;
+      }
+
+      utterance.onend = () => {
+        if (speechSessionRef.current !== sessionId) return;
+        pauseTimerRef.current = window.setTimeout(() => {
+          speakLineAt(idx + 1);
+        }, 300);
+      };
+
+      utterance.onerror = () => {
+        if (speechSessionRef.current !== sessionId) return;
+        activeUtteranceRef.current = null;
+        setIsSpeaking(false);
+      };
+
+      activeUtteranceRef.current = utterance;
+      window.speechSynthesis.speak(utterance);
+    };
+
+    speakLineAt(0);
+  };
+
+  const handleToggleListen = (e: React.MouseEvent | React.KeyboardEvent) => {
+    e.stopPropagation();
+    if (isSpeaking) {
+      stopAffirmationSpeech();
+    } else {
+      startAffirmationSpeech();
+    }
+  };
 
   const total = cards.length || 1;
   const activeCard = cards[currentIndex % total] || cards[0];
@@ -541,9 +514,9 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
     '--wave1': palette.wave1,
     '--wave2': palette.wave2,
     '--base': palette.base,
-    border: '1.5px solid rgba(255, 255, 255, 0.24)',
+    border: '1px solid rgba(255, 255, 255, 0.2)',
     boxShadow:
-      '0 14px 36px -10px rgba(0, 0, 0, 0.5), 0 0 24px -6px var(--wave1)',
+      '0 14px 36px -12px rgba(15, 23, 42, 0.35), 0 0 24px -8px var(--wave1)',
   } as React.CSSProperties;
 
   return (
@@ -558,11 +531,11 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
         }
       }}
       style={bannerStyle}
-      className={`manifest-wave-card relative w-full rounded-[30px] px-6 py-7 text-center cursor-pointer select-none active:scale-[0.99] overflow-hidden ${
+      className={`manifest-wave-card relative w-full rounded-[28px] px-6 py-6 text-center cursor-pointer select-none active:scale-[0.99] overflow-hidden ${
         isPaused || reducedMotion ? 'waves-paused' : ''
       }`}
     >
-      {/* 1. IMAGE 1 STYLE: 4 LARGE BLURRED SWIRLING COLOUR CLOUDS + DARK SWIRL AREA */}
+      {/* 1. SOFT FLOWING ATMOSPHERIC COLOUR CLOUDS */}
       <svg
         viewBox="0 0 600 320"
         preserveAspectRatio="none"
@@ -577,44 +550,37 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
             width="180%"
             height="180%"
           >
-            <feGaussianBlur stdDeviation="44" />
+            <feGaussianBlur stdDeviation="46" />
           </filter>
 
-          {/* Blob 1: Bright Highlight Cloud (Left / Lower-Left like Image 1) */}
           <radialGradient id="blobGrad1" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
-            <stop offset="35%" stopColor="var(--wave1)" stopOpacity="0.96" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+            <stop offset="35%" stopColor="var(--wave1)" stopOpacity="0.95" />
             <stop offset="100%" stopColor="var(--wave2)" stopOpacity="0" />
           </radialGradient>
 
-          {/* Blob 2: Second Neon Cloud (Right / Bottom-Right) */}
           <radialGradient id="blobGrad2" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="var(--wave2)" stopOpacity="0.95" />
-            <stop offset="65%" stopColor="var(--wave1)" stopOpacity="0.55" />
+            <stop offset="65%" stopColor="var(--wave1)" stopOpacity="0.52" />
             <stop offset="100%" stopColor="var(--base)" stopOpacity="0" />
           </radialGradient>
 
-          {/* Blob 3: Upper Left Main Neon Cloud */}
           <radialGradient id="blobGrad3" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--wave1)" stopOpacity="0.9" />
-            <stop offset="60%" stopColor="var(--wave2)" stopOpacity="0.45" />
+            <stop offset="0%" stopColor="var(--wave1)" stopOpacity="0.85" />
+            <stop offset="60%" stopColor="var(--wave2)" stopOpacity="0.42" />
             <stop offset="100%" stopColor="var(--base)" stopOpacity="0" />
           </radialGradient>
 
-          {/* Blob 4: Deep Dark Swirl Vein (keeps a dark area in the gradient like Image 1) */}
           <radialGradient id="blobDarkSwirl" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--base)" stopOpacity="0.98" />
-            <stop offset="62%" stopColor="var(--base)" stopOpacity="0.82" />
+            <stop offset="0%" stopColor="var(--base)" stopOpacity="0.96" />
+            <stop offset="62%" stopColor="var(--base)" stopOpacity="0.8" />
             <stop offset="100%" stopColor="var(--base)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Base Deep Fill */}
         <rect width="600" height="320" fill="var(--base)" />
 
-        {/* Blurred Colour Cloud Group */}
         <g filter="url(#cloudGaussianBlur)">
-          {/* Cloud 1: Bright Glowing Left Swirl (21s loop) */}
           <g className="card-blob-swirl-1">
             <ellipse
               cx="145"
@@ -624,8 +590,6 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
               fill="url(#blobGrad1)"
             />
           </g>
-
-          {/* Cloud 2: Rich Secondary Cloud on Right (25s loop) */}
           <g className="card-blob-swirl-2">
             <ellipse
               cx="470"
@@ -635,8 +599,6 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
               fill="url(#blobGrad2)"
             />
           </g>
-
-          {/* Cloud 3: Upper-Left Ambient Cloud (28s loop) */}
           <g className="card-blob-swirl-3">
             <ellipse
               cx="165"
@@ -646,8 +608,6 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
               fill="url(#blobGrad3)"
             />
           </g>
-
-          {/* Cloud 4: Dark Diagonal Swirl Pocket (30s loop — keeps high readability) */}
           <g className="card-blob-swirl-4">
             <ellipse
               cx="355"
@@ -658,12 +618,22 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
             />
           </g>
         </g>
+
+        {/* Subtle Image 2 Lotus Geometric Ring Watermark */}
+        <circle
+          cx="300"
+          cy="160"
+          r="118"
+          fill="none"
+          stroke="rgba(255,255,255,0.14)"
+          strokeWidth="1.2"
+        />
       </svg>
 
-      {/* 2. FINE FILM-GRAIN NOISE TEXTURE OVERLAY (SVG feTurbulence at 10% opacity, matching Image 1) */}
+      {/* 2. FINE FILM-GRAIN NOISE TEXTURE */}
       <svg
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-11 mix-blend-overlay"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-10 mix-blend-overlay"
       >
         <filter id="manifestFineGrain">
           <feTurbulence
@@ -677,21 +647,20 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
         <rect width="100%" height="100%" filter="url(#manifestFineGrain)" />
       </svg>
 
-      {/* 3. THIN DARK OVERLAY (30% BLACK) UNDER THE TEXT AREA */}
+      {/* 3. THIN DARK OVERLAY FOR HIGH LEGIBILITY */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-black/30 pointer-events-none"
+        className="absolute inset-0 bg-black/25 pointer-events-none"
       />
 
-      {/* 4. FOREGROUND TEXT & SYMBOL (Pure white, weight 800, >=28px, centred, tight line height, dark soft shadow) */}
+      {/* 4. FOREGROUND TEXT & DELICATE LOTUS / SUN / STAR SYMBOL */}
       <div
         key={currentIndex}
-        className="relative z-10 animate-manifest-card flex flex-col items-center justify-center space-y-3"
+        className="relative z-10 animate-manifest-card flex flex-col items-center justify-center space-y-2.5"
       >
-        {/* Small Illustration: Sun, Star, or Lotus in crisp white */}
-        <div className="w-11 h-11 rounded-full bg-black/25 backdrop-blur-md border border-white/35 flex items-center justify-center shadow-sm">
+        <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center">
           {activeCard.symbol === 'sun' && (
-            <svg width="24" height="24" viewBox="0 0 32 32">
+            <svg width="20" height="20" viewBox="0 0 32 32">
               <circle cx="16" cy="16" r="7" fill="#FFFFFF" />
               {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
                 <line
@@ -710,7 +679,7 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
           )}
 
           {activeCard.symbol === 'star' && (
-            <svg width="24" height="24" viewBox="0 0 32 32">
+            <svg width="20" height="20" viewBox="0 0 32 32">
               <path
                 d="M16 3 L19.2 11.6 L28 12.4 L21.2 18.2 L23.3 27 L16 22.2 L8.7 27 L10.8 18.2 L4 12.4 L12.8 11.6 Z"
                 fill="#FFFFFF"
@@ -719,7 +688,7 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
           )}
 
           {activeCard.symbol === 'lotus' && (
-            <svg width="26" height="24" viewBox="0 0 36 32">
+            <svg width="22" height="20" viewBox="0 0 36 32">
               <path
                 d="M18 6 C22 12 22 20 18 25 C14 20 14 12 18 6 Z"
                 fill="#FFFFFF"
@@ -734,34 +703,75 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
                 fill="#FFFFFF"
                 opacity="0.88"
               />
-              <path
-                d="M18 25 C9 26 4 21 4 16 C9 17 14 20 18 25 Z"
-                fill="#FFFFFF"
-                opacity="0.72"
-              />
-              <path
-                d="M18 25 C27 26 32 21 32 16 C27 17 22 20 18 25 Z"
-                fill="#FFFFFF"
-                opacity="0.72"
-              />
             </svg>
           )}
         </div>
 
-        {/* ONE Manifestation Line: PURE WHITE, FONT WEIGHT 800, >= 28px, CENTRED, TIGHT LINE HEIGHT */}
         <p
           style={{
             color: '#FFFFFF',
-            textShadow: '0 2px 14px rgba(0, 0, 0, 0.55)',
+            textShadow: '0 2px 14px rgba(0, 0, 0, 0.5)',
           }}
-          className="font-rounded-bold text-[28px] sm:text-[31px] font-extrabold leading-[1.18] tracking-tight max-w-sm mx-auto text-white"
+          className="font-rounded-bold text-[26px] sm:text-[28px] font-extrabold leading-[1.2] tracking-tight max-w-sm mx-auto text-white"
         >
           “{activeCard.line}”
         </p>
       </div>
 
-      {/* Small Indicator Dots at the Bottom */}
-      <div className="relative z-10 flex items-center justify-center gap-1.5 mt-5 flex-wrap max-w-xs mx-auto">
+      {/* Listen / Stop Speech Button */}
+      <div className="relative z-10 flex items-center justify-center mt-4">
+        <button
+          type="button"
+          onClick={handleToggleListen}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+            }
+          }}
+          className={`min-h-[40px] px-5 py-2 rounded-full text-xs font-extrabold tracking-wide inline-flex items-center gap-2 shadow-sm transition-all active:scale-95 ${
+            isSpeaking
+              ? 'bg-white text-[#14171A]'
+              : 'bg-white/20 backdrop-blur-md border border-white/35 text-white hover:bg-white/30'
+          }`}
+        >
+          {isSpeaking ? (
+            <>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+              <span>Stop</span>
+            </>
+          ) : (
+            <>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <span>Listen</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Indicator Dots */}
+      <div className="relative z-10 flex items-center justify-center gap-1.5 mt-3.5 flex-wrap max-w-xs mx-auto">
         {cards.map((c, idx) => {
           const isActive = idx === currentIndex;
           return (
@@ -769,7 +779,7 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
               key={c.id}
               className={`rounded-full transition-all duration-300 ${
                 isActive
-                  ? 'w-4 h-1.5 bg-white shadow-[0_1px_6px_rgba(0,0,0,0.5)]'
+                  ? 'w-4 h-1.5 bg-white shadow-xs'
                   : 'w-1.5 h-1.5 bg-white/40'
               }`}
             />
@@ -779,4 +789,3 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
     </div>
   );
 };
-

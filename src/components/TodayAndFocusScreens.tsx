@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Check, Bell, Calendar } from 'lucide-react';
+import { Check, Bell, Calendar, Pause, Play } from 'lucide-react';
 import {
   DailyTask,
-  DayMode,
   TimeThemeMode,
   MustDoBoxItem,
   FOCUS_QUOTES,
@@ -20,14 +19,11 @@ import {
 import {
   NatureLandscapeHeader,
   ManifestationBanner,
-  PastelCardIllustration,
   MeditatingPersonSVG,
   CakeProgressCard,
 } from './CartoonIllustrations';
 
 interface HomeScreenProps {
-  dayMode: DayMode;
-  setDayMode: (mode: DayMode) => void;
   tasks: DailyTask[];
   onUpdateTask: (id: string, updates: Partial<DailyTask>) => void;
   mustDos: MustDoBoxItem[];
@@ -44,8 +40,6 @@ interface HomeScreenProps {
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
-  dayMode,
-  setDayMode,
   tasks,
   onUpdateTask,
   mustDos,
@@ -61,12 +55,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onTriggerConfetti,
 }) => {
   const isNight = theme === 'night';
-  const [currentTimeDate, setCurrentTimeDate] = useState<Date>(() => new Date());
+  const [currentTimeDate, setCurrentTimeDate] = useState<Date>(
+    () => new Date()
+  );
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
-
-  // "All tasks" sheet & "Do it when?" skip prompt state
-  const [showAllTasks, setShowAllTasks] = useState<boolean>(false);
-  const [skippingTaskId, setSkippingTaskId] = useState<string | null>(null);
 
   // Full-Screen Focus Mode state
   const [focusTask, setFocusTask] = useState<DailyTask | null>(null);
@@ -81,9 +73,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [activeRemindBoxId, setActiveRemindBoxId] = useState<string | null>(
     null
   );
-  const [remindMode, setRemindMode] = useState<
-    '1h' | 'evening' | 'custom'
-  >('1h');
+  const [remindMode, setRemindMode] = useState<'1h' | 'evening' | 'custom'>(
+    '1h'
+  );
   const [customTimeVal, setCustomTimeVal] = useState<string>('18:00');
   const [notifBannerMsg, setNotifBannerMsg] = useState<string | null>(null);
   const [ringingMustDo, setRingingMustDo] = useState<MustDoBoxItem | null>(
@@ -91,10 +83,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   );
   const [allThreeCelebrated, setAllThreeCelebrated] = useState<boolean>(false);
 
-  const taskItemRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const lastAlertedTaskIdRef = useRef<string | null>(null);
 
-  // Update phone clock every 15 seconds (checks every minute)
+  // Update phone clock every 15 seconds
   useEffect(() => {
     const checkClock = () => setCurrentTimeDate(new Date());
     checkClock();
@@ -108,7 +99,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       const nowMs = Date.now();
       setNowTick(nowMs);
 
-      // Check if any Must-Do reminder time has arrived
       for (const item of mustDos) {
         if (
           !item.done &&
@@ -120,7 +110,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           setRingingMustDo(item);
           playLoudAlarmSound();
 
-          // Browser notification if granted
           if (
             typeof window !== 'undefined' &&
             'Notification' in window &&
@@ -130,7 +119,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               new Notification('⏰ Must-Do Reminder', {
                 body: item.text || `Must-Do #${item.boxNumber}`,
               });
-            } catch {}
+            } catch {
+              // ignore notification error
+            }
           }
           break;
         }
@@ -140,7 +131,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, [mustDos, onUpdateMustDo]);
 
   // Determine 3 Task Cards: NOW, NEXT, NEXT AFTER
-  // Picked by phone clock; when user taps Done on NOW, NEXT slides up to become NOW!
   const currentTotalMins =
     currentTimeDate.getHours() * 60 + currentTimeDate.getMinutes();
 
@@ -158,8 +148,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     clockSlotIndex = 0;
   }
 
-  // If a task is currently processing, it is NOW; else if clockSlotIndex task is not completed/cancelled, it is NOW;
-  // otherwise find the next uncompleted task at or after clockSlotIndex so tapping Done slides NEXT into NOW!
   let nowIndex = tasks.findIndex((t) => t.status === 'processing');
   if (nowIndex === -1) {
     const fromClock = tasks.findIndex(
@@ -184,7 +172,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const nextAfterTask =
     tasks[(nowIndex + 2) % Math.max(1, tasks.length)] || tasks[0];
 
-  // Calculate "Next in X min" for the NEXT card
   const rawDiffMins = nextTask ? nextTask.startMins - currentTotalMins : 25;
   const minsUntilNext =
     rawDiffMins > 0 && rawDiffMins < 360 ? rawDiffMins : 25;
@@ -201,18 +188,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       playGentleTaskAlert();
     }
   }, [currentTask?.id]);
-
-  // Auto-scroll to current task when "All tasks" opens
-  useEffect(() => {
-    if (!showAllTasks || !currentTask) return;
-    const timer = setTimeout(() => {
-      taskItemRefs.current[currentTask.id]?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [showAllTasks, currentTask]);
 
   // Focus Mode countdown + breathing text toggle
   useEffect(() => {
@@ -289,19 +264,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     setFocusTask(null);
   };
 
-  const handleConfirmSkipWhen = (
-    taskId: string,
-    whenLabel: 'Today night' | 'Tomorrow'
-  ) => {
-    playStepChime();
-    onUpdateTask(taskId, {
-      status: 'cancelled',
-      rescheduledTo: whenLabel,
-    });
-    setSkippingTaskId(null);
-  };
-
-  // Must-Do Box text edit: Box 1 (NOW) allows up to 8 words; Box 2 (NEXT) & Box 3 (AFTER) allow up to 6 words
+  // Must-Do Box text edit
   const handleMustDoTextChange = (
     boxId: string,
     rawVal: string,
@@ -316,9 +279,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     onUpdateMustDo(boxId, { text: capped });
   };
 
-  // Must-Do Checkbox tick:
-  // When Box 1 ("NOW") is ticked: confetti, +10 points, turns green briefly, then NEXT slides up to become NOW, AFTER becomes NEXT, and a new empty AFTER appears.
-  // When all 3 are done: celebration and +20 bonus points!
+  // Must-Do Checkbox tick
   const handleToggleMustDo = (box: MustDoBoxItem) => {
     const nextDone = !box.done;
     onUpdateMustDo(box.id, { done: nextDone });
@@ -342,7 +303,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         setAllThreeCelebrated(true);
         setTimeout(() => {
           onTriggerConfetti();
-          onAwardPoints(20); // +20 bonus points when all 3 are done!
+          onAwardPoints(20);
         }, 420);
       }
 
@@ -398,7 +359,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const handleSetReminder = async (box: MustDoBoxItem) => {
     playStepChime();
-    // Ask browser notification permission the first time with a clear short message
     if (
       typeof window !== 'undefined' &&
       'Notification' in window &&
@@ -409,7 +369,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       );
       try {
         await Notification.requestPermission();
-      } catch {}
+      } catch {
+        // ignore permission errors
+      }
       setTimeout(() => setNotifBannerMsg(null), 3500);
     }
 
@@ -427,30 +389,56 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const focusSS = String(focusSecondsLeft % 60).padStart(2, '0');
   const quoteLine = FOCUS_QUOTES[doneCount % FOCUS_QUOTES.length];
 
+  // Dot-Matrix Date display for Reference Hero Blue Card
+  const dayNumLabel = String(currentTimeDate.getDate()).padStart(2, '0');
+  const monthShortLabel = currentTimeDate.toLocaleDateString('en-US', {
+    month: 'short',
+  });
+  const weekdayLabel = currentTimeDate.toLocaleDateString('en-US', {
+    weekday: 'short',
+  });
+
+  // Focus Mode circular SVG dotted arc progress
+  const focusTotal = 25 * 60;
+  const focusProgress = Math.max(
+    0,
+    Math.min(1, (focusTotal - focusSecondsLeft) / focusTotal)
+  );
+  const arcR = 114;
+  const arcCirc = 2 * Math.PI * arcR;
+  const arcDashOffset = arcCirc * (1 - Math.max(0.08, focusProgress));
+  const thumbAngleRad =
+    (-90 + Math.max(0.08, focusProgress) * 360) * (Math.PI / 180);
+  const thumbX = 132 + arcR * Math.cos(thumbAngleRad);
+  const thumbY = 132 + arcR * Math.sin(thumbAngleRad);
+
+  // Segmented progress meter for Today's 3 Must-Dos
+  const completedMustDosCount = Math.min(3, mustDosDoneToday);
+  const totalSegments = 18;
+  const filledSegments = Math.round((completedMustDosCount / 3) * totalSegments);
+  const mustDosLeft = Math.max(0, 3 - completedMustDosCount);
+
   return (
     <div className="space-y-4 pb-28">
       {/* ====================================================================
           FULL-SCREEN REMINDER ALARM CARD
-          When reminder time comes: loud alarm sound, vibrate, full-screen card
-          with task name and 2 buttons: "Done" and "Snooze 10 min"
           ==================================================================== */}
       {ringingMustDo && (
-        <div className="fixed inset-0 z-50 bg-gradient-to-b from-[#0B1528] via-[#132A3E] to-[#091322] text-white flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-full max-w-xs rounded-[34px] bg-white/10 backdrop-blur-2xl border border-white/25 p-7 space-y-6 shadow-2xl">
-            <div className="w-16 h-16 mx-auto rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center text-3xl animate-bounce">
+        <div className="fixed inset-0 z-50 sss-canvas text-white flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-full max-w-xs rounded-[34px] sss-blue-card p-7 space-y-6 shadow-2xl">
+            <div className="w-16 h-16 mx-auto rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-3xl animate-bounce">
               ⏰
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-amber-300">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-sky-200">
                 MUST-DO #{ringingMustDo.boxNumber} ALARM
               </span>
-              <h2 className="font-serif-calm text-3xl font-bold leading-snug">
+              <h2 className="text-3xl font-extrabold leading-snug">
                 {ringingMustDo.text || `Must-Do #${ringingMustDo.boxNumber}`}
               </h2>
             </div>
 
-            {/* 2 Buttons: "Done" and "Snooze 10 min" */}
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button
                 onClick={() => {
@@ -467,7 +455,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   });
                   setRingingMustDo(null);
                 }}
-                className="py-4 rounded-full bg-white/15 border border-white/25 text-white font-extrabold text-sm active:scale-95 transition-transform"
+                className="min-h-[48px] py-3.5 rounded-full bg-white/15 border border-white/25 text-white font-bold text-sm active:scale-95 transition-transform"
               >
                 Snooze 10 min
               </button>
@@ -477,7 +465,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   handleToggleMustDo(ringingMustDo);
                   setRingingMustDo(null);
                 }}
-                className="py-4 rounded-full bg-[#2D8A6E] text-white font-extrabold text-sm shadow-lg active:scale-95 transition-transform"
+                className="min-h-[48px] py-3.5 rounded-full bg-white text-[#09090B] font-extrabold text-sm shadow-lg active:scale-95 transition-transform"
               >
                 Done
               </button>
@@ -487,258 +475,138 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       )}
 
       {/* ====================================================================
-          FOCUS MODE (FULL SCREEN — Opens when user taps "Start" on NOW card)
+          DEEP FOCUS MODE (FULL SCREEN — Electric Dotted Halo Ring)
           ==================================================================== */}
       {focusTask && (
-        <div
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-8 text-center ${
-            isNight
-              ? 'bg-gradient-to-b from-[#0F1E32] via-[#163247] to-[#1D404B] text-white'
-              : 'bg-gradient-to-b from-[#FDECE4] via-[#F3F1FC] to-[#E6F4FE] text-[#1F2937]'
-          }`}
-        >
-          <div className="space-y-1.5 pt-2">
-            <div className="inline-block px-3.5 py-1 rounded-full bg-white/75 text-[#1F2937] text-xs font-extrabold tracking-wide shadow-2xs">
+        <div className="fixed inset-0 z-50 dusk-canvas text-white flex flex-col items-center justify-between px-6 py-8 text-center">
+          <div className="w-full max-w-sm flex items-center justify-between">
+            <button
+              onClick={() => {
+                setCalmMusicPlaying(false);
+                setFocusTask(null);
+              }}
+              className="w-11 h-11 rounded-full dusk-glass flex items-center justify-center text-white text-sm font-bold active:scale-95 transition-transform"
+              aria-label="Minimize focus"
+            >
+              ‹
+            </button>
+
+            <div className="px-3.5 py-1.5 rounded-full dusk-glass text-xs font-bold tracking-wide">
               {distractionCount === 0
                 ? '✨ Zero distractions'
                 : `${distractionCount} distraction${
                     distractionCount > 1 ? 's' : ''
                   }`}
             </div>
-            <h2 className="font-serif-calm text-3xl font-bold pt-1">
-              {focusTask.title}
-            </h2>
-            <p className="text-sm font-semibold opacity-75">{quoteLine}</p>
-          </div>
 
-          <div className="my-auto flex flex-col items-center justify-center">
-            <div
-              className={`w-60 h-60 rounded-full bg-white text-[#1F2937] flex flex-col items-center justify-center shadow-xl ${
-                focusPaused ? '' : 'animate-breathe'
-              }`}
+            <button
+              onClick={() => handleDoneTask(focusTask, true)}
+              className="h-11 px-4 rounded-full bg-white text-[#09090B] text-xs font-extrabold shadow-md active:scale-95 transition-transform"
             >
-              <span className="text-sm font-bold text-[#2D8A6E] tracking-wide mb-1">
-                {focusPaused ? 'Paused' : breathePhase}
-              </span>
-              <span className="text-5xl font-black tracking-tight">
-                {focusMM}:{focusSS}
-              </span>
-              <span className="text-xs font-bold text-slate-400 mt-1.5">
-                +20 points
-              </span>
-            </div>
+              Done +20
+            </button>
           </div>
 
-          <div className="w-full max-w-xs space-y-4">
-            <MeditatingPersonSVG />
+          <div className="my-auto flex flex-col items-center justify-center space-y-5">
+            <div className="relative w-[264px] h-[264px] flex items-center justify-center">
+              <div
+                className={`absolute inset-6 rounded-full bg-[#2E8BFF]/30 blur-2xl ${
+                  focusPaused ? '' : 'animate-breathe'
+                }`}
+              />
 
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => {
-                  const nextPaused = !focusPaused;
-                  setFocusPaused(nextPaused);
-                  setCalmMusicPlaying(!nextPaused);
-                }}
-                className="py-4 rounded-full bg-white text-[#1F2937] font-extrabold text-base shadow-md active:scale-95 transition-transform"
+              <svg
+                width="264"
+                height="264"
+                viewBox="0 0 264 264"
+                className="absolute inset-0"
               >
-                {focusPaused ? 'Resume' : 'Pause'}
-              </button>
+                <circle
+                  cx="132"
+                  cy="132"
+                  r={arcR}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.18)"
+                  strokeWidth="3"
+                  strokeDasharray="2 7"
+                />
+                <circle
+                  cx="132"
+                  cy="132"
+                  r={arcR}
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray={arcCirc}
+                  strokeDashoffset={arcDashOffset}
+                  transform="rotate(-90 132 132)"
+                />
+                <circle cx={thumbX} cy={thumbY} r="7" fill="#FFFFFF" />
+              </svg>
 
-              <button
-                onClick={() => handleDoneTask(focusTask, true)}
-                className="py-4 rounded-full bg-[#2D8A6E] text-white font-extrabold text-base shadow-md active:scale-95 transition-transform"
-              >
-                Done
-              </button>
+              <div className="relative z-10 flex flex-col items-center justify-center space-y-1.5">
+                <MeditatingPersonSVG />
+                <span className="font-dotmatrix text-4xl font-bold tracking-tight">
+                  {focusMM}:{focusSS}
+                </span>
+                <span className="text-xs font-semibold text-white/75 tracking-wider uppercase">
+                  {focusPaused ? 'Paused' : breathePhase}
+                </span>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* ====================================================================
-          "ALL TASKS" FULL LIST MODAL
-          ==================================================================== */}
-      {showAllTasks && (
-        <div
-          className={`fixed inset-0 z-50 overflow-y-auto px-4 py-6 ${
-            isNight ? 'bg-[#0F1A2C] text-white' : 'bg-[#FAF8F5] text-[#1F2937]'
-          }`}
-        >
-          <div className="max-w-md mx-auto space-y-4 pb-16">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif-calm text-2xl font-bold">
-                Today&apos;s Activities
+            <div className="space-y-1 max-w-xs">
+              <h2 className="text-2xl font-bold leading-snug">
+                {focusTask.title}
               </h2>
-              <button
-                onClick={() => {
-                  setShowAllTasks(false);
-                  setSkippingTaskId(null);
-                }}
-                className="px-4 py-2 rounded-full bg-white text-[#1F2937] text-sm font-extrabold shadow-xs"
-              >
-                Close
-              </button>
+              <p className="text-xs font-medium text-white/65">{quoteLine}</p>
             </div>
+          </div>
 
-            <div className="flex gap-2">
-              {(
-                [
-                  { id: 'weekday', label: 'Weekday' },
-                  { id: 'saturday', label: 'Saturday' },
-                  { id: 'sunday', label: 'Sunday' },
-                ] as { id: DayMode; label: string }[]
-              ).map((d) => (
-                <button
-                  key={d.id}
-                  onClick={() => setDayMode(d.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
-                    dayMode === d.id
-                      ? 'bg-[#2D8A6E] text-white'
-                      : isNight
-                      ? 'bg-white/10 text-slate-300'
-                      : 'bg-white text-slate-600'
-                  }`}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
+          <div className="flex items-center justify-center gap-6 pb-3">
+            <button
+              onClick={() => setFocusSecondsLeft((s) => Math.max(0, s - 60))}
+              className="w-12 h-12 rounded-full dusk-glass text-xs font-bold flex items-center justify-center active:scale-95 transition-transform"
+              title="-1 min"
+            >
+              -1m
+            </button>
 
-            <div className="space-y-3">
-              {tasks.map((task, idx) => {
-                const isCurrent = idx === nowIndex;
-                const dotClass =
-                  task.status === 'completed'
-                    ? 'bg-emerald-500'
-                    : task.status === 'processing'
-                    ? 'bg-sky-500 animate-pulse'
-                    : task.status === 'cancelled'
-                    ? 'bg-rose-500'
-                    : 'bg-slate-400';
+            <button
+              onClick={() => {
+                const nextPaused = !focusPaused;
+                setFocusPaused(nextPaused);
+                setCalmMusicPlaying(!nextPaused);
+              }}
+              aria-label={focusPaused ? 'Resume' : 'Pause'}
+              className="w-16 h-16 rounded-full bg-white text-[#09090B] flex items-center justify-center shadow-[0_12px_30px_rgba(46,139,255,0.4)] active:scale-95 transition-transform"
+            >
+              {focusPaused ? (
+                <Play className="w-7 h-7 fill-current ml-0.5" />
+              ) : (
+                <Pause className="w-7 h-7 fill-current" />
+              )}
+            </button>
 
-                const pastelClass = isNight
-                  ? 'night-card'
-                  : task.pastelTone === 'peach'
-                  ? 'pastel-peach'
-                  : task.pastelTone === 'mint'
-                  ? 'pastel-mint'
-                  : task.pastelTone === 'lavender'
-                  ? 'pastel-lavender'
-                  : 'pastel-sky';
-
-                return (
-                  <div
-                    key={task.id}
-                    ref={(el) => {
-                      taskItemRefs.current[task.id] = el;
-                    }}
-                    className={`rounded-[26px] p-4 transition-all ${pastelClass} ${
-                      isCurrent ? 'ring-2 ring-[#2D8A6E]' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="space-y-1 flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-white/80 text-[#1F2937] text-[11px] font-extrabold">
-                            {task.time}
-                          </span>
-                          <span
-                            className={`w-2.5 h-2.5 rounded-full ${dotClass}`}
-                          />
-                          {task.rescheduledTo && (
-                            <span className="text-[11px] font-bold opacity-75">
-                              · {task.rescheduledTo}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="text-lg font-extrabold leading-snug truncate pt-0.5">
-                          {task.title}
-                        </div>
-
-                        <p className="text-xs font-semibold opacity-70">
-                          {task.benefit}
-                        </p>
-
-                        <div className="flex items-center gap-2 pt-2">
-                          {task.status !== 'completed' ? (
-                            <>
-                              <button
-                                onClick={() => {
-                                  setShowAllTasks(false);
-                                  handleStartNowTask(task);
-                                }}
-                                className="px-3.5 py-1.5 rounded-full bg-[#2D8A6E] text-white text-xs font-extrabold"
-                              >
-                                Start
-                              </button>
-                              <button
-                                onClick={() => handleDoneTask(task, false)}
-                                className="px-3.5 py-1.5 rounded-full bg-white/85 text-[#1F2937] text-xs font-extrabold"
-                              >
-                                Done
-                              </button>
-                              <button
-                                onClick={() => setSkippingTaskId(task.id)}
-                                className="px-3 py-1.5 rounded-full text-xs font-bold opacity-65"
-                              >
-                                Skip
-                              </button>
-                            </>
-                          ) : (
-                            <span className="text-xs font-extrabold text-emerald-700">
-                              ✓ Completed (+10 pts)
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <PastelCardIllustration
-                        variant={task.illustrationVariant}
-                        size={62}
-                      />
-                    </div>
-
-                    {skippingTaskId === task.id && (
-                      <div className="mt-3 pt-3 border-t border-black/10 flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold">
-                          Do it when?
-                        </span>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() =>
-                              handleConfirmSkipWhen(task.id, 'Today night')
-                            }
-                            className="px-3.5 py-1.5 rounded-full bg-white text-[#1F2937] text-xs font-extrabold shadow-2xs"
-                          >
-                            Today night
-                          </button>
-                          <button
-                            onClick={() =>
-                              handleConfirmSkipWhen(task.id, 'Tomorrow')
-                            }
-                            className="px-3.5 py-1.5 rounded-full bg-[#2D8A6E] text-white text-xs font-extrabold shadow-2xs"
-                          >
-                            Tomorrow
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <button
+              onClick={() => setFocusSecondsLeft((s) => s + 300)}
+              className="w-12 h-12 rounded-full dusk-glass text-xs font-bold flex items-center justify-center active:scale-95 transition-transform"
+              title="+5 min"
+            >
+              +5m
+            </button>
           </div>
         </div>
       )}
 
       {/* ====================================================================
-          1. TOP LANDSCAPE HEADER (Greeting + Flame Streak)
+          1. CLEAN DARK OBSIDIAN HEADER
           ==================================================================== */}
       <NatureLandscapeHeader theme={theme} streak={streak} />
 
       {/* ====================================================================
-          1B. NEON MANIFESTATION BANNER (Right under the greeting)
+          2. MANIFESTATION / AFFIRMATIONS BANNER (With Listen / Stop Speech)
           ==================================================================== */}
       <ManifestationBanner
         theme={theme}
@@ -749,329 +617,356 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       />
 
       {/* ====================================================================
-          2. THREE TASK CARDS STACK: NOW, NEXT, NEXT AFTER
-          When user taps "Done", cards slide up: NEXT becomes NOW, and so on.
+          3. REFERENCE HERO ELECTRIC COBALT-BLUE GLOW CARD (SCHEDULE)
+          Mirrors "Upcoming Payments" with Dotted Halo Ring & Dot-Matrix Numerals
           ==================================================================== */}
-      <div key={currentTask?.id} className="space-y-3 animate-manifest-card">
-        {/* CARD 1: "NOW" (Biggest Card — Bright glowing border + pulsing NOW tag) */}
-        {currentTask && (
-          <div
-            className={`rounded-[30px] p-5 transition-all ring-2 ring-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.38)] ${
-              isNight ? 'night-card' : 'pastel-peach'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div className="space-y-1.5 flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider animate-pulse">
-                    NOW
-                  </span>
-                  <span className="text-xs font-extrabold opacity-80">
-                    {currentTask.time}
-                  </span>
-                  {currentTask.status === 'processing' && (
-                    <span className="text-xs font-black text-[#2D8A6E]">
-                      · {formatRunningTime(currentTask.startedAt)}
-                    </span>
-                  )}
-                </div>
-
-                <h2 className="font-serif-calm text-2xl sm:text-[26px] font-bold leading-snug pt-0.5">
-                  {currentTask.title}
-                </h2>
-
-                <p className="text-sm font-semibold opacity-75">
-                  {currentTask.benefit}
-                </p>
-              </div>
-
-              <PastelCardIllustration
-                variant={currentTask.illustrationVariant}
-                size={74}
-              />
-            </div>
-
-            <div className="mt-4">
-              {currentTask.status === 'processing' ? (
-                <button
-                  onClick={() => handleDoneTask(currentTask, false)}
-                  className="w-full py-3.5 rounded-full bg-[#2D8A6E] text-white font-extrabold text-base shadow-sm active:scale-[0.99] transition-transform"
-                >
-                  Done
-                </button>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleStartNowTask(currentTask)}
-                    className="flex-1 py-3.5 rounded-full bg-[#2D8A6E] text-white font-extrabold text-base shadow-sm active:scale-[0.99] transition-transform"
-                  >
-                    Start
-                  </button>
-                  <button
-                    onClick={() => handleDoneTask(currentTask, false)}
-                    className="px-5 py-3.5 rounded-full bg-white/85 text-[#1F2937] font-extrabold text-sm shadow-2xs active:scale-95 transition-transform"
-                  >
-                    Done
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* CARD 2: "NEXT" (Medium Card — Blue tag + "Next in 25 min", task name and time only) */}
-        {nextTask && (
-          <div
-            className={`rounded-[24px] px-5 py-4 flex items-center justify-between gap-3 ${
-              isNight ? 'night-card' : 'pastel-mint'
-            }`}
-          >
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-black uppercase tracking-wider">
-                  NEXT
-                </span>
-                <span className="text-xs font-extrabold opacity-75">
-                  {nextTask.time}
-                </span>
-                <span className="text-xs font-bold text-sky-700 dark:text-sky-300">
-                  · Next in {minsUntilNext} min
-                </span>
-              </div>
-              <div className="text-lg font-extrabold leading-tight">
-                {nextTask.title}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CARD 3: "NEXT AFTER" (Small Card — Grey tag, task name and time only) */}
-        {nextAfterTask && (
-          <div
-            className={`rounded-[20px] px-4 py-3 flex items-center justify-between gap-3 ${
-              isNight ? 'night-card opacity-85' : 'pastel-white'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-wider shrink-0">
-                NEXT AFTER
-              </span>
-              <span className="text-sm font-extrabold truncate">
-                {nextAfterTask.title}
-              </span>
-            </div>
-            <span className="text-xs font-bold opacity-65 shrink-0">
-              {nextAfterTask.time}
+      <div
+        key={currentTask?.id}
+        className="animate-manifest-card sss-blue-card rounded-[30px] p-5 space-y-4"
+      >
+        {/* Top Row: Title + White Circular "↗" Focus Trigger */}
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-sm font-semibold text-white/90">
+              Current Mission
             </span>
+          </div>
+
+          {currentTask && (
+            <button
+              type="button"
+              onClick={() => handleStartNowTask(currentTask)}
+              aria-label="Start focus mode"
+              title="Start focus"
+              className="w-10 h-10 rounded-full bg-white text-[#09090B] flex items-center justify-center text-sm font-extrabold shadow-md active:scale-95 transition-transform"
+            >
+              ↗
+            </button>
+          )}
+        </div>
+
+        {/* Middle 3-Part Visual: Left (NOW & NEXT) | Center (Dotted Halo Ring) | Right (Dot-Matrix Date) */}
+        <div className="flex items-center justify-between gap-3">
+          {/* Left: NOW & NEXT task names */}
+          <div className="min-w-0 flex-1 space-y-3">
+            {currentTask && (
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-200/90">
+                  NOW · {currentTask.time}
+                </div>
+                <div className="text-lg font-bold text-white leading-tight truncate mt-0.5">
+                  {currentTask.title}
+                </div>
+                <div className="text-[11px] font-medium text-white/70 truncate">
+                  {currentTask.benefit}
+                </div>
+              </div>
+            )}
+
+            {nextTask && (
+              <div className="pt-1 border-t border-white/15">
+                <div className="text-[10px] font-semibold text-sky-100/75">
+                  NEXT IN {minsUntilNext}M · {nextTask.time}
+                </div>
+                <div className="text-xs font-semibold text-white/90 truncate mt-0.5">
+                  {nextTask.title}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Center-Right: Glowing Dotted Circular Halo Ring + Dot-Matrix Date */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="relative w-24 h-24 flex items-center justify-center">
+              <svg width="96" height="96" viewBox="0 0 96 96">
+                <defs>
+                  <radialGradient id="blueRingCore" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#050B2E" stopOpacity="0.95" />
+                    <stop offset="75%" stopColor="#0D2578" stopOpacity="0.7" />
+                    <stop offset="100%" stopColor="#2E8BFF" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="48" cy="48" r="42" fill="url(#blueRingCore)" />
+                <circle
+                  cx="48"
+                  cy="48"
+                  r="40"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.85)"
+                  strokeWidth="2.5"
+                  strokeDasharray="2 5.5"
+                />
+              </svg>
+
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="font-dotmatrix text-xl text-white leading-none">
+                  {currentTask?.status === 'processing'
+                    ? formatRunningTime(currentTask.startedAt)
+                    : dayNumLabel}
+                </span>
+                <span className="text-[10px] font-semibold text-sky-100/80 mt-1">
+                  {currentTask?.status === 'processing'
+                    ? 'Active'
+                    : `${monthShortLabel} · ${weekdayLabel}`}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Action Row + Next After Peek */}
+        {currentTask && (
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex items-center gap-2">
+              {currentTask.status !== 'processing' && (
+                <button
+                  onClick={() => handleStartNowTask(currentTask)}
+                  className="min-h-[40px] px-5 rounded-full bg-white text-[#09090B] text-xs font-extrabold shadow-sm active:scale-95 transition-transform"
+                >
+                  Start
+                </button>
+              )}
+              <button
+                onClick={() => handleDoneTask(currentTask, false)}
+                className="min-h-[40px] px-5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-bold backdrop-blur-md active:scale-95 transition-transform"
+              >
+                Done
+              </button>
+            </div>
+
+            {nextAfterTask && (
+              <div className="text-right min-w-0">
+                <div className="text-[10px] font-medium text-white/60">
+                  Later · {nextAfterTask.time}
+                </div>
+                <div className="text-[11px] font-semibold text-white/85 truncate max-w-[130px]">
+                  {nextAfterTask.title}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
 
       {/* ====================================================================
-          3. TODAY'S 3 MUST-DOS (STYLE OF IMAGE 2)
-          - Small lavender header strip with title "TODAY'S 3 MUST-DOS".
-          - ONE big full-width box on top: soft yellow background (#EFF499), white chip "NOW" at top-left,
-            round/blob picture area on right (tap to upload/resize photo or shows emoji), bold dark text at bottom-left (up to 8 words),
-            big round tick button, and "⏰ Remind" button.
-          - UNDER it, TWO small boxes side by side:
-            - Left: orange background (#F8B676), white chip "NEXT".
-            - Right: mint green background (#7ED9A6), white chip "AFTER".
-            - Each has bold dark text at bottom-left (up to 6 words), small tick button, small "⏰" button, and blob picture area.
+          4. REFERENCE 2-COLUMN BENTO ROW (Smoke Points Card + Magenta Focus)
           ==================================================================== */}
-      <div className="space-y-3 pt-2">
-        {/* Small Lavender Header Strip (Image 2 Top Strip Style) */}
-        <div className="rounded-[22px] bg-[#BFC2FC] text-[#1A1A2E] px-4 py-3 flex items-center justify-between gap-2 shadow-xs">
+      <CakeProgressCard
+        points={points}
+        doneCount={doneCount}
+        totalCount={tasks.length}
+        isNight={isNight}
+        onQuickStartFocus={() => currentTask && handleStartNowTask(currentTask)}
+      />
+
+      {/* ====================================================================
+          5. DARK FROSTED OBSIDIAN CARD: "TODAY'S 3 MUST-DOS"
+          ==================================================================== */}
+      <section className="sss-smoke-card rounded-[28px] p-4 space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-black uppercase tracking-wider leading-tight">
-              TODAY&apos;S 3 MUST-DOS
+            <h3 className="text-base font-bold tracking-tight text-white leading-tight">
+              Today&apos;s 3 Must-Dos
             </h3>
-            <p className="text-[11px] font-bold opacity-75">
+            <p className="text-[11px] font-medium text-white/50">
               Tap text to edit · Tap picture to add photo
             </p>
           </div>
 
-          <div className="px-3 py-1 rounded-full bg-white text-[#1A1A2E] text-[11px] font-black shadow-2xs shrink-0">
+          <div className="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-bold text-white shrink-0 tabular-nums">
             {mustDosDoneToday >= 3 || mustDos.every((m) => m.done)
-              ? '🎉 All 3 Done (+20)'
-              : `✦ ${Math.min(3, mustDosDoneToday)}/3 done`}
+              ? 'All 3 Done 🎉'
+              : `${completedMustDosCount}/3 done`}
           </div>
         </div>
 
+        {/* Segmented Vertical Bar Progress Meter */}
+        <div className="flex items-center justify-between gap-3 px-0.5">
+          <div className="flex items-center gap-1 flex-1">
+            {Array.from({ length: totalSegments }).map((_, idx) => (
+              <span
+                key={idx}
+                className={`h-3.5 flex-1 rounded-full transition-colors duration-300 ${
+                  idx < filledSegments
+                    ? 'bg-[#2E8BFF] shadow-[0_0_8px_rgba(46,139,255,0.6)]'
+                    : 'bg-white/12'
+                }`}
+              />
+            ))}
+          </div>
+          <span className="font-dotmatrix text-xs text-white/75 shrink-0">
+            {mustDosLeft === 0 ? '+20 PTS' : `${mustDosLeft} LEFT`}
+          </span>
+        </div>
+
         {notifBannerMsg && (
-          <div className="px-4 py-2 rounded-2xl bg-amber-100 text-amber-900 text-xs font-bold">
+          <div className="px-4 py-2 rounded-2xl bg-sky-500/20 border border-sky-400/35 text-sky-100 text-xs font-bold">
             {notifBannerMsg}
           </div>
         )}
 
-        {/* BOX 1: ONE BIG FULL-WIDTH BOX ON TOP — Soft Yellow (#EFF499), White Chip "NOW" */}
-        {mustDos[0] && (() => {
-          const box1 = mustDos[0];
-          const box1Bg = box1.done
-            ? 'bg-[#8CE0AF] text-[#064E3B] ring-2 ring-emerald-600'
-            : 'bg-[#EFF499] text-[#1A1A1A]';
+        {/* BOX 1: BIG FULL-WIDTH BOX ("NOW") */}
+        {mustDos[0] &&
+          (() => {
+            const box1 = mustDos[0];
+            const box1Bg = box1.done
+              ? 'bg-emerald-950/70 border border-emerald-400/45 text-emerald-50'
+              : 'bg-gradient-to-br from-[#0F2C7A]/80 via-[#0C1946]/85 to-[#080B18]/95 border border-sky-400/30 text-white';
 
-          const handleBox1PhotoChange = (
-            e: React.ChangeEvent<HTMLInputElement>
-          ) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              const img = new Image();
-              img.onload = () => {
-                const maxDim = 420;
-                const scale = Math.min(
-                  1,
-                  maxDim / Math.max(img.width, img.height)
-                );
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
-                const ctx = canvas.getContext('2d');
-                if (ctx) {
-                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                  const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                  onUpdateMustDo(box1.id, { photoDataUrl: dataUrl });
-                  playStepChime();
-                }
+            const handleBox1PhotoChange = (
+              e: React.ChangeEvent<HTMLInputElement>
+            ) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                  const maxDim = 420;
+                  const scale = Math.min(
+                    1,
+                    maxDim / Math.max(img.width, img.height)
+                  );
+                  const canvas = document.createElement('canvas');
+                  canvas.width = Math.round(img.width * scale);
+                  canvas.height = Math.round(img.height * scale);
+                  const ctx = canvas.getContext('2d');
+                  if (ctx) {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    onUpdateMustDo(box1.id, { photoDataUrl: dataUrl });
+                    playStepChime();
+                  }
+                };
+                img.src = reader.result as string;
               };
-              img.src = reader.result as string;
+              reader.readAsDataURL(file);
             };
-            reader.readAsDataURL(file);
-          };
 
-          return (
-            <div
-              key={box1.id}
-              className={`animate-manifest-card relative rounded-[30px] p-5 overflow-hidden shadow-sm transition-all ${box1Bg}`}
-            >
-              <div className="flex items-stretch justify-between gap-3">
-                {/* Left Column: Top-Left White Chip "NOW" + Bottom-Left Bold Dark Text & Controls */}
-                <div className="flex-1 flex flex-col justify-between min-w-0 z-10 space-y-4">
-                  {/* Top-Left White Chip "NOW" + Carry Over */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-3.5 py-1 rounded-xl bg-white text-[#1A1A1A] text-xs font-black tracking-wide shadow-2xs">
-                      NOW
-                    </span>
+            return (
+              <div
+                key={box1.id}
+                className={`animate-manifest-card relative rounded-[24px] p-4 overflow-hidden transition-all ${box1Bg}`}
+              >
+                <div className="flex items-stretch justify-between gap-3">
+                  <div className="flex-1 flex flex-col justify-between min-w-0 z-10 space-y-3">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-3 py-1 rounded-full bg-white text-[#09090B] text-[10px] font-extrabold tracking-wider">
+                        NOW
+                      </span>
 
-                    {box1.carryOverText && !box1.done && (
-                      <button
-                        onClick={() =>
-                          onUpdateMustDo(box1.id, {
-                            text: box1.carryOverText,
-                            carryOverText: undefined,
-                          })
-                        }
-                        className="px-2.5 py-1 rounded-xl bg-orange-500 text-white text-[10px] font-black shadow-2xs"
-                      >
-                        Carry over?
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Bottom-Left: Editable Bold Dark Text (up to 8 words) + Remind & Big Tick Button */}
-                  <div className="space-y-3 pt-1">
-                    <input
-                      type="text"
-                      value={box1.text}
-                      onChange={(e) =>
-                        handleMustDoTextChange(box1.id, e.target.value, 8)
-                      }
-                      placeholder="Tap to type must-do (up to 8 words)..."
-                      className={`w-full bg-transparent text-xl sm:text-2xl font-black text-[#1A1A1A] leading-tight focus:outline-none placeholder:text-black/40 ${
-                        box1.done ? 'line-through opacity-75' : ''
-                      }`}
-                    />
-
-                    <div className="flex items-center gap-2.5">
-                      {/* Big Round Tick Button */}
-                      <button
-                        onClick={() => handleToggleMustDo(box1)}
-                        aria-label="Complete NOW Must-Do"
-                        className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-90 shadow-xs ${
-                          box1.done
-                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                            : 'bg-white border-black/20 text-[#1A1A1A] hover:border-emerald-600'
-                        }`}
-                      >
-                        <Check className="w-5 h-5 stroke-[3]" />
-                      </button>
-
-                      {/* "⏰ Remind" Button */}
-                      <button
-                        onClick={() =>
-                          setActiveRemindBoxId(
-                            activeRemindBoxId === box1.id ? null : box1.id
-                          )
-                        }
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-[#1A1A1A] text-xs font-extrabold shadow-2xs active:scale-95 transition-transform"
-                      >
-                        <Bell className="w-3.5 h-3.5" />
-                        <span>
-                          {box1.reminderLabel
-                            ? `⏰ ${box1.reminderLabel}`
-                            : '⏰ Remind'}
-                        </span>
-                      </button>
-
-                      {box1.done && (
-                        <span className="text-xs font-black text-emerald-900">
-                          +10 pts
-                        </span>
+                      {box1.carryOverText && !box1.done && (
+                        <button
+                          onClick={() =>
+                            onUpdateMustDo(box1.id, {
+                              text: box1.carryOverText,
+                              carryOverText: undefined,
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold"
+                        >
+                          Carry over?
+                        </button>
                       )}
                     </div>
+
+                    <div className="space-y-2.5">
+                      <input
+                        type="text"
+                        value={box1.text}
+                        onChange={(e) =>
+                          handleMustDoTextChange(box1.id, e.target.value, 8)
+                        }
+                        placeholder="Tap to type must-do (up to 8 words)..."
+                        className={`w-full bg-transparent text-lg sm:text-xl font-bold text-white leading-tight focus:outline-none placeholder:text-white/40 ${
+                          box1.done ? 'line-through opacity-70' : ''
+                        }`}
+                      />
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleToggleMustDo(box1)}
+                          aria-label="Complete NOW Must-Do"
+                          className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all active:scale-90 ${
+                            box1.done
+                              ? 'bg-emerald-500 border-emerald-400 text-white'
+                              : 'bg-white border-white text-[#09090B] hover:bg-sky-100'
+                          }`}
+                        >
+                          <Check className="w-5 h-5 stroke-[3]" />
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            setActiveRemindBoxId(
+                              activeRemindBoxId === box1.id ? null : box1.id
+                            )
+                          }
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-bold backdrop-blur-md active:scale-95 transition-transform"
+                        >
+                          <Bell className="w-3.5 h-3.5" />
+                          <span>
+                            {box1.reminderLabel
+                              ? `⏰ ${box1.reminderLabel}`
+                              : '⏰ Remind'}
+                          </span>
+                        </button>
+
+                        {box1.done && (
+                          <span className="text-xs font-bold text-emerald-300">
+                            +10 pts
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
 
-                {/* Right Side: Organic Blob-Shaped Picture Area (Tap to upload photo or shows emoji) */}
-                <label
-                  title="Tap to add or change photo"
-                  style={{
-                    borderRadius: '54% 46% 42% 58% / 52% 48% 52% 48%',
-                  }}
-                  className="relative w-28 h-28 sm:w-32 sm:h-32 bg-[#F7FAAE] border-2 border-white/80 shadow-inner flex flex-col items-center justify-center shrink-0 cursor-pointer overflow-hidden self-center group active:scale-95 transition-transform"
-                >
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleBox1PhotoChange}
-                    className="hidden"
-                  />
-                  {box1.photoDataUrl ? (
-                    <img
-                      src={box1.photoDataUrl}
-                      alt="NOW Must-Do"
-                      className="w-full h-full object-cover"
+                  {/* Organic Blob Picture Area */}
+                  <label
+                    title="Tap to add or change photo"
+                    style={{
+                      borderRadius: '54% 46% 42% 58% / 52% 48% 52% 48%',
+                    }}
+                    className="relative w-24 h-24 sm:w-28 sm:h-28 bg-white/10 border border-white/25 shadow-inner flex flex-col items-center justify-center shrink-0 cursor-pointer overflow-hidden self-center active:scale-95 transition-transform"
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleBox1PhotoChange}
+                      className="hidden"
                     />
-                  ) : (
-                    <>
-                      <span className="text-4xl select-none">
-                        {box1.emoji || '🍲'}
-                      </span>
-                      <span className="text-[9px] font-black uppercase tracking-wider text-black/55 mt-1">
-                        + Photo
-                      </span>
-                    </>
-                  )}
-                </label>
+                    {box1.photoDataUrl ? (
+                      <img
+                        src={box1.photoDataUrl}
+                        alt="NOW Must-Do"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <>
+                        <span className="text-3xl select-none">
+                          {box1.emoji || '🍲'}
+                        </span>
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-white/60 mt-0.5">
+                          + Photo
+                        </span>
+                      </>
+                    )}
+                  </label>
+                </div>
               </div>
-            </div>
-          );
-        })()}
+            );
+          })()}
 
-        {/* TWO SMALL BOXES SIDE BY SIDE: Left = Orange (#F8B676, "NEXT"), Right = Mint Green (#7ED9A6, "AFTER") */}
+        {/* TWO SMALL BOXES SIDE BY SIDE: NEXT & AFTER */}
         <div className="grid grid-cols-2 gap-3">
           {mustDos.slice(1, 3).map((box, idx) => {
             const label = idx === 0 ? 'NEXT' : 'AFTER';
             const defaultEmoji = idx === 0 ? '💬' : '💰';
             const cardBg = box.done
-              ? 'bg-[#8CE0AF] text-[#064E3B] ring-2 ring-emerald-600'
+              ? 'bg-emerald-950/70 border border-emerald-400/45 text-emerald-50'
               : idx === 0
-              ? 'bg-[#F8B676] text-[#1A1A1A]'
-              : 'bg-[#7ED9A6] text-[#1A1A1A]';
-
-            const blobBg =
-              idx === 0 ? 'bg-[#FDD09F]' : 'bg-[#A6ECC4]';
+              ? 'bg-white/[0.05] border border-white/15 text-white'
+              : 'bg-[#431032]/55 border border-pink-400/25 text-white';
 
             const handleSmallPhotoChange = (
               e: React.ChangeEvent<HTMLInputElement>
@@ -1106,12 +1001,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             return (
               <div
                 key={box.id}
-                className={`animate-manifest-card relative rounded-[28px] p-4 flex flex-col justify-between min-h-[188px] overflow-hidden shadow-sm transition-all ${cardBg}`}
+                className={`animate-manifest-card relative rounded-[22px] p-3.5 flex flex-col justify-between min-h-[168px] overflow-hidden transition-all ${cardBg}`}
               >
-                {/* Top Row: Top-Left White Chip ("NEXT" or "AFTER") + Top-Right Blob Picture Area */}
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-col items-start gap-1.5 z-10">
-                    <span className="px-3 py-1 rounded-xl bg-white text-[#1A1A1A] text-[11px] font-black tracking-wide shadow-2xs">
+                  <div className="flex flex-col items-start gap-1 z-10">
+                    <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/20 text-white text-[10px] font-bold tracking-wider">
                       {label}
                     </span>
 
@@ -1123,14 +1017,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                             carryOverText: undefined,
                           })
                         }
-                        className="px-2 py-0.5 rounded-lg bg-orange-600 text-white text-[9px] font-black shadow-2xs"
+                        className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[9px] font-bold"
                       >
                         Carry over?
                       </button>
                     )}
                   </div>
 
-                  {/* Small Round/Blob Picture Area on Right (Tap to add photo or shows emoji) */}
                   <label
                     title="Tap to add or change photo"
                     style={{
@@ -1139,7 +1032,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           ? '56% 44% 48% 52% / 48% 54% 46% 52%'
                           : '46% 54% 52% 48% / 54% 46% 54% 46%',
                     }}
-                    className={`relative w-18 h-18 sm:w-20 sm:h-20 ${blobBg} border-2 border-white/75 shadow-inner flex flex-col items-center justify-center shrink-0 cursor-pointer overflow-hidden active:scale-95 transition-transform`}
+                    className="relative w-14 h-14 bg-white/10 border border-white/20 shadow-inner flex flex-col items-center justify-center shrink-0 cursor-pointer overflow-hidden active:scale-95 transition-transform"
                   >
                     <input
                       type="file"
@@ -1154,20 +1047,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <>
-                        <span className="text-2xl select-none">
-                          {box.emoji || defaultEmoji}
-                        </span>
-                        <span className="text-[8px] font-black uppercase text-black/55 mt-0.5">
-                          + Photo
-                        </span>
-                      </>
+                      <span className="text-xl select-none">
+                        {box.emoji || defaultEmoji}
+                      </span>
                     )}
                   </label>
                 </div>
 
-                {/* Bottom-Left: Bold Dark Editable Text (up to 6 words) + Small Tick & Small "⏰" Button */}
-                <div className="space-y-2.5 pt-2 z-10">
+                <div className="space-y-2 pt-2 z-10">
                   <input
                     type="text"
                     value={box.text}
@@ -1175,27 +1062,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       handleMustDoTextChange(box.id, e.target.value, 6)
                     }
                     placeholder="Tap to type..."
-                    className={`w-full bg-transparent text-sm sm:text-base font-black text-[#1A1A1A] leading-snug focus:outline-none placeholder:text-black/45 ${
-                      box.done ? 'line-through opacity-75' : ''
+                    className={`w-full bg-transparent text-sm font-bold text-white leading-snug focus:outline-none placeholder:text-white/40 ${
+                      box.done ? 'line-through opacity-70' : ''
                     }`}
                   />
 
                   <div className="flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5">
-                      {/* Small Round Tick Button */}
                       <button
                         onClick={() => handleToggleMustDo(box)}
                         aria-label={`Tick ${label} Must-Do`}
-                        className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-all active:scale-90 shadow-2xs ${
+                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-all active:scale-90 ${
                           box.done
-                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                            : 'bg-white border-black/20 text-[#1A1A1A] hover:border-emerald-600'
+                            ? 'bg-emerald-500 border-emerald-400 text-white'
+                            : 'bg-white border-white text-[#09090B]'
                         }`}
                       >
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        <Check className="w-4 h-4 stroke-[3]" />
                       </button>
 
-                      {/* Small "⏰" Button */}
                       <button
                         onClick={() =>
                           setActiveRemindBoxId(
@@ -1203,7 +1088,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           )
                         }
                         title="Set Reminder"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[#1A1A1A] text-[11px] font-extrabold shadow-2xs active:scale-95 transition-transform"
+                        className="min-h-[36px] inline-flex items-center gap-1 px-2.5 rounded-full bg-white/10 border border-white/15 text-white text-[11px] font-bold active:scale-95 transition-transform"
                       >
                         <span>
                           {box.reminderLabel ? `⏰ ${box.reminderLabel}` : '⏰'}
@@ -1212,7 +1097,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     </div>
 
                     {box.done && (
-                      <span className="text-[10px] font-black text-emerald-900">
+                      <span className="text-[10px] font-bold text-emerald-300">
                         +10 pts
                       </span>
                     )}
@@ -1223,132 +1108,105 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           })}
         </div>
 
-        {/* REMINDER TIME PICKER PANEL (Opens when user taps "⏰ Remind" or "⏰" on any of the 3 boxes) */}
-        {activeRemindBoxId && (() => {
-          const targetBox = mustDos.find((m) => m.id === activeRemindBoxId);
-          if (!targetBox) return null;
-          const targetLabel =
-            targetBox.boxNumber === 1
-              ? 'NOW'
-              : targetBox.boxNumber === 2
-              ? 'NEXT'
-              : 'AFTER';
+        {/* REMINDER TIME PICKER PANEL */}
+        {activeRemindBoxId &&
+          (() => {
+            const targetBox = mustDos.find((m) => m.id === activeRemindBoxId);
+            if (!targetBox) return null;
+            const targetLabel =
+              targetBox.boxNumber === 1
+                ? 'NOW'
+                : targetBox.boxNumber === 2
+                ? 'NEXT'
+                : 'AFTER';
 
-          return (
-            <div
-              className={`rounded-[24px] p-4 space-y-2.5 shadow-md ${
-                isNight ? 'night-card' : 'pastel-white'
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs font-extrabold">
-                <span>⏰ Set alarm for {targetLabel} must-do</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveRemindBoxId(null)}
-                  className="opacity-60 hover:opacity-100"
-                >
-                  Close
-                </button>
+            return (
+              <div className="rounded-[22px] p-4 space-y-2.5 bg-white/[0.06] border border-white/15 text-white">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span>⏰ Set alarm for {targetLabel} must-do</span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveRemindBoxId(null)}
+                    className="opacity-60 hover:opacity-100"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRemindMode('1h')}
+                    className={`min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold ${
+                      remindMode === '1h'
+                        ? 'bg-white text-[#09090B]'
+                        : 'bg-white/10 text-white'
+                    }`}
+                  >
+                    In 1 hour
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRemindMode('evening')}
+                    className={`min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold ${
+                      remindMode === 'evening'
+                        ? 'bg-white text-[#09090B]'
+                        : 'bg-white/10 text-white'
+                    }`}
+                  >
+                    This evening
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRemindMode('custom')}
+                    className={`min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold ${
+                      remindMode === 'custom'
+                        ? 'bg-white text-[#09090B]'
+                        : 'bg-white/10 text-white'
+                    }`}
+                  >
+                    Pick time
+                  </button>
+                </div>
+
+                {remindMode === 'custom' && (
+                  <input
+                    type="time"
+                    value={customTimeVal}
+                    onChange={(e) => setCustomTimeVal(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold"
+                  />
+                )}
+
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSetReminder(targetBox)}
+                    className="min-h-[40px] flex-1 py-2 rounded-xl bg-[#2E8BFF] text-white text-xs font-extrabold shadow-2xs"
+                  >
+                    Set
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { ms } = computeReminderTimestamp();
+                      downloadAlarmIcsFile(
+                        targetBox.text || `${targetLabel} Must-Do`,
+                        ms
+                      );
+                    }}
+                    className="min-h-[40px] px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center gap-1.5"
+                    title="Downloads a .ics alarm file for your phone"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Add to phone alarm</span>
+                  </button>
+                </div>
               </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRemindMode('1h')}
-                  className={`py-2 px-2 rounded-xl text-xs font-extrabold ${
-                    remindMode === '1h'
-                      ? 'bg-[#2D8A6E] text-white'
-                      : 'bg-slate-100 text-[#1F2937]'
-                  }`}
-                >
-                  In 1 hour
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRemindMode('evening')}
-                  className={`py-2 px-2 rounded-xl text-xs font-extrabold ${
-                    remindMode === 'evening'
-                      ? 'bg-[#2D8A6E] text-white'
-                      : 'bg-slate-100 text-[#1F2937]'
-                  }`}
-                >
-                  This evening
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRemindMode('custom')}
-                  className={`py-2 px-2 rounded-xl text-xs font-extrabold ${
-                    remindMode === 'custom'
-                      ? 'bg-[#2D8A6E] text-white'
-                      : 'bg-slate-100 text-[#1F2937]'
-                  }`}
-                >
-                  Pick time
-                </button>
-              </div>
-
-              {remindMode === 'custom' && (
-                <input
-                  type="time"
-                  value={customTimeVal}
-                  onChange={(e) => setCustomTimeVal(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-100 text-[#1F2937] text-sm font-extrabold"
-                />
-              )}
-
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => handleSetReminder(targetBox)}
-                  className="flex-1 py-2 rounded-xl bg-[#2D8A6E] text-white text-xs font-extrabold shadow-2xs"
-                >
-                  Set
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const { ms } = computeReminderTimestamp();
-                    downloadAlarmIcsFile(
-                      targetBox.text || `${targetLabel} Must-Do`,
-                      ms
-                    );
-                  }}
-                  className="px-3 py-2 rounded-xl bg-slate-100 text-[#1F2937] text-xs font-extrabold flex items-center gap-1.5 shadow-2xs"
-                  title="Downloads a .ics alarm file for your phone"
-                >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Add to phone alarm</span>
-                </button>
-              </div>
-            </div>
-          );
-        })()}
-      </div>
-
-      {/* ====================================================================
-          4. ONE PROGRESS CARD: "POINTS 40 / 100" WITH LAYER-BY-LAYER CAKE
-          ==================================================================== */}
-      <CakeProgressCard
-        points={points}
-        doneCount={doneCount}
-        totalCount={tasks.length}
-        isNight={isNight}
-      />
-
-      {/* ====================================================================
-          5. SMALL LINK AT THE BOTTOM: "All tasks"
-          ==================================================================== */}
-      <div className="text-center pt-1">
-        <button
-          onClick={() => setShowAllTasks(true)}
-          className={`text-sm font-extrabold underline underline-offset-4 opacity-75 hover:opacity-100 ${
-            isNight ? 'text-amber-200' : 'text-[#2D8A6E]'
-          }`}
-        >
-          All tasks
-        </button>
-      </div>
+            );
+          })()}
+      </section>
     </div>
   );
 };

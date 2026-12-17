@@ -3,31 +3,88 @@
 @property --wave1 {
   syntax: '<color>';
   inherits: true;
-  initial-value: #B84DFF;
+  initial-value: #2E8BFF;
 }
 
 @property --wave2 {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3A1FD1;
+  initial-value: #6D28D9;
 }
 
 @property --base {
   syntax: '<color>';
   inherits: true;
-  initial-value: #12002B;
+  initial-value: #06091A;
 }
 
 @layer base {
   body {
-    font-family: 'Nunito', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
     user-select: none;
+    background-color: #06060C;
+    color: #F8FAFC;
   }
 }
 
-/* Smooth 1.5-second color blending ONLY on the Manifestation Banner Card */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-dotmatrix {
+  font-family: 'DotGothic16', monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* Reference Theme: Deep Obsidian Micro-Dot Matrix & Violet Aura Canvas */
+.sss-canvas {
+  background-color: #06060C;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(91, 33, 182, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 86% 62%, rgba(29, 78, 216, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 12% 88%, rgba(157, 23, 77, 0.2) 0%, transparent 44%),
+    radial-gradient(rgba(167, 139, 250, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 14px 14px;
+}
+
+/* Reference Hero Electric Cobalt Blue Radial Glow Card */
+.sss-blue-card {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(5, 16, 56, 0.92) 0%, rgba(14, 59, 200, 0.95) 54%, #2E8BFF 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  box-shadow:
+    0 22px 50px -15px rgba(37, 99, 235, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+/* Reference Dark Frosted Obsidian Smoke Glass Card */
+.sss-smoke-card {
+  background:
+    radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.13) 0%, rgba(18, 18, 26, 0.92) 58%, rgba(8, 8, 14, 0.98) 100%);
+  color: #F8FAFC;
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.78),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Reference Deep Crimson-Magenta Radial Card */
+.sss-magenta-card {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(219, 39, 119, 0.72) 0%, rgba(88, 14, 58, 0.92) 58%, rgba(24, 6, 20, 0.98) 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(244, 114, 182, 0.3);
+  box-shadow:
+    0 20px 44px -14px rgba(157, 23, 77, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.26);
+}
+
+/* Smooth 1.5-second color blending on the Manifestation Banner Card */
 .manifest-wave-card {
   background-color: var(--base);
   transition:
@@ -39,59 +96,36 @@
     box-shadow 1.5s ease-in-out;
 }
 
-/* Rounded bold clean font for Manifestation Card & Must-Dos */
 .font-rounded-bold {
-  font-family: 'Nunito', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Serif Headings (Georgia / Playfair style for Image 2 nature header & calm titles) */
 .font-serif-calm {
-  font-family: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Calm Pastel Wellness Card Surfaces */
-.pastel-peach {
-  background-color: #FDECE4;
-  color: #2D2624;
-  box-shadow: 0 10px 28px -8px rgba(235, 169, 142, 0.28);
-}
-
-.pastel-mint {
-  background-color: #E3F6EE;
-  color: #1E322B;
-  box-shadow: 0 10px 28px -8px rgba(110, 198, 165, 0.25);
-}
-
-.pastel-lavender {
-  background-color: #EEEAFB;
-  color: #29243B;
-  box-shadow: 0 10px 28px -8px rgba(158, 143, 219, 0.25);
-}
-
-.pastel-sky {
-  background-color: #E6F4FE;
-  color: #1D2E3D;
-  box-shadow: 0 10px 28px -8px rgba(125, 189, 238, 0.25);
-}
-
-.pastel-teal {
-  background-color: #D9F2F0;
-  color: #1B3332;
-  box-shadow: 0 10px 28px -8px rgba(103, 194, 188, 0.25);
-}
-
-.pastel-white {
-  background-color: #FFFFFF;
-  color: #1F2937;
-  box-shadow: 0 12px 32px -10px rgba(31, 41, 55, 0.08);
-}
-
-/* Night mode soft navy-gold cards (8 pm to 5 am) */
+/* Night / Dusk Glass Card Surface */
 .night-card {
-  background-color: rgba(24, 38, 62, 0.92);
-  border: 1px solid rgba(251, 211, 141, 0.16);
+  background:
+    radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.12) 0%, rgba(16, 17, 26, 0.94) 60%, rgba(8, 8, 14, 0.98) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   color: #F8FAFC;
-  box-shadow: 0 12px 32px -10px rgba(4, 9, 20, 0.55);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.72);
+}
+
+.dusk-canvas {
+  background-color: #06060C;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(30, 64, 175, 0.52) 0%, rgba(59, 7, 100, 0.35) 45%, #06060C 100%),
+    radial-gradient(rgba(167, 139, 250, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 14px 14px;
+}
+
+.dusk-glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 /* ============================================================================
@@ -165,7 +199,6 @@
   animation: blobSwirl4 30s ease-in-out infinite;
 }
 
-/* Pause animation when app is in background to save battery */
 .waves-paused .card-blob-swirl-1,
 .waves-paused .card-blob-swirl-2,
 .waves-paused .card-blob-swirl-3,
@@ -173,7 +206,6 @@
   animation-play-state: paused !important;
 }
 
-/* Respect "reduce motion": show still colours */
 @media (prefers-reduced-motion: reduce) {
   .card-blob-swirl-1,
   .card-blob-swirl-2,
@@ -187,12 +219,10 @@
 /* Breathing Circle Animation for Focus Mode & 1-Min Visualise */
 @keyframes breatheCircle {
   0%, 100% {
-    transform: scale(0.88);
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65), 0 20px 50px rgba(147, 197, 253, 0.35);
+    transform: scale(0.94);
   }
   50% {
-    transform: scale(1.08);
-    box-shadow: 0 0 0 24px rgba(255, 255, 255, 0.22), 0 25px 65px rgba(147, 197, 253, 0.5);
+    transform: scale(1.04);
   }
 }
 
@@ -200,7 +230,7 @@
   animation: breatheCircle 7s ease-in-out infinite;
 }
 
-/* Confetti Animation for 100 Points Cake Celebration */
+/* Confetti Animation */
 @keyframes confettiFall {
   0% {
     transform: translateY(-20px) rotate(0deg) scale(0.9);
@@ -217,11 +247,11 @@
   animation: confettiFall 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Smooth Slide-Flip Animation for Manifestation Banner & Sliding Boxes */
+/* Smooth Slide-Flip Animation */
 @keyframes manifestFlipSlide {
   0% {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(10px) scale(0.98);
   }
   100% {
     opacity: 1;
@@ -230,10 +260,9 @@
 }
 
 .animate-manifest-card {
-  animation: manifestFlipSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: manifestFlipSlide 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Hide scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

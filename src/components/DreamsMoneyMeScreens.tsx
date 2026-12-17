@@ -31,7 +31,6 @@ import {
   removeDreamPhotoFromDb,
   resizeImageToMax1200,
 } from '../utils/dreamPhotoDb';
-import { PastelCardIllustration } from './CartoonIllustrations';
 
 const FILTER_CHIPS: DreamFilterCategory[] = [
   'All',
@@ -52,52 +51,8 @@ const DREAM_CATEGORIES: DreamItemCategory[] = [
   'Business',
 ];
 
-// Small Flat Illustration of a Money Jar with Sparkles (SVG)
-const MoneyJarSparklesSVG: React.FC = () => (
-  <svg
-    width="52"
-    height="52"
-    viewBox="0 0 64 64"
-    className="shrink-0 select-none overflow-visible"
-  >
-    <circle cx="32" cy="34" r="26" fill="#FDE68A" opacity="0.25" />
-    <path
-      d="M12 14 L14 19 L19 21 L14 23 L12 28 L10 23 L5 21 L10 19 Z"
-      fill="#FBBF24"
-    />
-    <path
-      d="M53 10 L54.5 14 L58.5 15.5 L54.5 17 L53 21 L51.5 17 L47.5 15.5 L51.5 14 Z"
-      fill="#FBBF24"
-    />
-    <rect x="21" y="14" width="22" height="6" rx="3" fill="#D97706" />
-    <rect
-      x="17"
-      y="20"
-      width="30"
-      height="34"
-      rx="10"
-      fill="rgba(255, 251, 235, 0.92)"
-      stroke="#F59E0B"
-      strokeWidth="2.5"
-    />
-    <circle cx="26" cy="44" r="6" fill="#FBBF24" />
-    <circle cx="37" cy="45" r="6" fill="#F59E0B" />
-    <circle cx="32" cy="38" r="6.5" fill="#FCD34D" />
-    <text
-      x="32"
-      y="41"
-      textAnchor="middle"
-      fill="#78350F"
-      fontSize="9"
-      fontWeight="900"
-    >
-      ₹
-    </text>
-  </svg>
-);
-
 // ============================================================================
-// SAVINGS GOAL BANNER (Top of Dreams Tab — Dark Glass + Gold-Peach Glow)
+// ELECTRIC BLUE SAVINGS GOAL BANNER (Top of Dreams Tab)
 // ============================================================================
 interface SavingsGoalBannerProps {
   money: MoneyStateData;
@@ -106,7 +61,6 @@ interface SavingsGoalBannerProps {
 
 export const SavingsGoalBanner: React.FC<SavingsGoalBannerProps> = ({
   money,
-  darkGlass = true,
 }) => {
   const [cardIndex, setCardIndex] = useState<number>(0);
 
@@ -145,21 +99,6 @@ export const SavingsGoalBanner: React.FC<SavingsGoalBannerProps> = ({
     setCardIndex((prev) => (prev + 1) % 4);
   };
 
-  const bannerStyle: React.CSSProperties = darkGlass
-    ? {
-        background:
-          'linear-gradient(135deg, rgba(16, 48, 66, 0.78) 0%, rgba(12, 34, 48, 0.88) 55%, rgba(45, 34, 24, 0.78) 100%)',
-        border: '1px solid rgba(251, 191, 36, 0.35)',
-        boxShadow:
-          '0 18px 40px -12px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.2)',
-        backdropFilter: 'blur(20px)',
-      }
-    : {
-        background:
-          'linear-gradient(135deg, #FFFDF7 0%, #FDECE4 52%, #FDE68A 100%)',
-        border: '1px solid rgba(251, 191, 36, 0.35)',
-      };
-
   return (
     <div
       onClick={handleFlipBanner}
@@ -171,54 +110,82 @@ export const SavingsGoalBanner: React.FC<SavingsGoalBannerProps> = ({
           handleFlipBanner();
         }
       }}
-      style={bannerStyle}
-      className="w-full rounded-[30px] p-5 cursor-pointer select-none transition-transform active:scale-[0.99] overflow-hidden text-white"
+      className="sss-blue-card relative w-full rounded-[30px] p-5 cursor-pointer select-none transition-transform active:scale-[0.99] overflow-hidden text-white"
     >
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider bg-white/12 border border-white/20 text-amber-200">
-          {isAhead ? 'AHEAD 🟢' : 'BEHIND 🔴'}
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <span className="text-xs font-semibold text-white/90">
+          Dream Goal Score
         </span>
-        <MoneyJarSparklesSVG />
+        <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 border border-white/25 text-white">
+          {isAhead ? 'Ahead 🟢' : 'On Track ✨'}
+        </span>
       </div>
 
-      <div key={cardIndex} className="animate-manifest-card space-y-3">
+      {/* Centered Dotted Halo Ring with Dot-Matrix Score */}
+      <div className="relative flex flex-col items-center justify-center py-1">
+        <svg width="108" height="108" viewBox="0 0 108 108">
+          <defs>
+            <radialGradient id="goalRingCore" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#050B2E" stopOpacity="0.95" />
+              <stop offset="75%" stopColor="#0D2578" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#2E8BFF" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="54" cy="54" r="46" fill="url(#goalRingCore)" />
+          <circle
+            cx="54"
+            cy="54"
+            r="44"
+            fill="none"
+            stroke="rgba(255,255,255,0.85)"
+            strokeWidth="2.5"
+            strokeDasharray="2 5.5"
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="font-dotmatrix text-3xl text-white">
+            {savedPct}%
+          </span>
+        </div>
+      </div>
+
+      <div key={cardIndex} className="animate-manifest-card space-y-2.5 mt-2">
         {cardIndex === 0 && (
           <>
-            <h2 className="text-[28px] sm:text-[30px] font-black leading-tight tracking-tight text-[#FEF3C7]">
+            <h2 className="text-xl sm:text-2xl font-bold text-center tracking-tight text-white">
               ₹5 LAKH BY 30 JUN 2027
             </h2>
 
-            <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
-              <div
-                style={{ width: `${Math.max(4, savedPct)}%` }}
-                className="h-full bg-gradient-to-r from-amber-400 to-cyan-400 rounded-full transition-all duration-500"
-              />
+            <div className="rounded-2xl bg-black/25 border border-white/15 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-white/75">Saved</span>
+                <span className="font-dotmatrix text-sm text-white">
+                  {formatShortINR(savedAmount)} / ₹5L
+                </span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
+                <div
+                  style={{ width: `${Math.max(6, savedPct)}%` }}
+                  className="h-full bg-white rounded-full transition-all duration-500"
+                />
+              </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-1 text-left">
-              <div className="rounded-2xl bg-white/10 border border-white/12 px-2.5 py-2">
-                <div className="text-[10px] font-extrabold uppercase text-white/60">
-                  SAVED
+            <div className="grid grid-cols-2 gap-2 text-left">
+              <div className="rounded-2xl bg-black/25 border border-white/15 px-3 py-2.5">
+                <div className="text-[10px] font-semibold uppercase text-white/65">
+                  Days Left
                 </div>
-                <div className="text-xs sm:text-sm font-black truncate text-white">
-                  {formatShortINR(savedAmount)}
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-white/10 border border-white/12 px-2.5 py-2">
-                <div className="text-[10px] font-extrabold uppercase text-white/60">
-                  DAYS LEFT
-                </div>
-                <div className="text-xs sm:text-sm font-black text-white">
+                <div className="font-dotmatrix text-lg text-white mt-0.5">
                   {daysLeft}
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white/10 border border-white/12 px-2.5 py-2">
-                <div className="text-[10px] font-extrabold uppercase text-white/60">
-                  TODAY&apos;S TARGET
+              <div className="rounded-2xl bg-black/25 border border-white/15 px-3 py-2.5">
+                <div className="text-[10px] font-semibold uppercase text-white/65">
+                  Today&apos;s Target
                 </div>
-                <div className="text-xs sm:text-sm font-black text-white">
+                <div className="font-dotmatrix text-lg text-white mt-0.5">
                   {plan.dailyTarget} orders
                 </div>
               </div>
@@ -227,81 +194,82 @@ export const SavingsGoalBanner: React.FC<SavingsGoalBannerProps> = ({
         )}
 
         {cardIndex === 1 && (
-          <>
-            <h2 className="text-[28px] sm:text-[30px] font-black leading-tight tracking-tight text-[#FEF3C7]">
+          <div className="rounded-2xl bg-black/25 border border-white/15 p-4 space-y-2.5">
+            <h2 className="text-xl font-bold tracking-tight text-white">
               THIS MONTH: {plan.monthlyTarget.toLocaleString('en-IN')} ORDERS
             </h2>
-            <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
               <div
-                style={{ width: `${monthPct}%` }}
-                className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-500"
+                style={{ width: `${Math.max(4, monthPct)}%` }}
+                className="h-full bg-white rounded-full transition-all duration-500"
               />
             </div>
-            <div className="flex items-center justify-between text-xs font-extrabold pt-1 text-white/80">
+            <div className="flex items-center justify-between text-xs font-semibold text-white/85 tabular-nums">
               <span>
                 {ordersMonth.toLocaleString('en-IN')} /{' '}
-                {plan.monthlyTarget.toLocaleString('en-IN')} DONE
+                {plan.monthlyTarget.toLocaleString('en-IN')}
               </span>
               <span className="uppercase">
-                {plan.monthName} GOAL: {plan.monthlySaveLabel}
+                {plan.monthName}: {plan.monthlySaveLabel}
               </span>
             </div>
-          </>
+          </div>
         )}
 
         {cardIndex === 2 && (
-          <>
-            <h2 className="text-[28px] sm:text-[30px] font-black leading-tight tracking-tight text-[#FEF3C7]">
+          <div className="rounded-2xl bg-black/25 border border-white/15 p-4 space-y-2.5">
+            <h2 className="text-xl font-bold tracking-tight text-white">
               THIS WEEK: {plan.weeklyTarget} ORDERS
             </h2>
-            <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
               <div
-                style={{ width: `${weekPct}%` }}
-                className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-500"
+                style={{ width: `${Math.max(4, weekPct)}%` }}
+                className="h-full bg-white rounded-full transition-all duration-500"
               />
             </div>
-            <div className="flex items-center justify-between text-xs font-extrabold pt-1 text-white/80">
+            <div className="flex items-center justify-between text-xs font-semibold text-white/85 tabular-nums">
               <span>
-                {ordersWeek} / {plan.weeklyTarget} DONE
+                {ordersWeek} / {plan.weeklyTarget} done
               </span>
               <span>
-                TODAY: {ordersToday} / {plan.dailyTarget} ORDERS
+                Today: {ordersToday} / {plan.dailyTarget}
               </span>
             </div>
-          </>
+          </div>
         )}
 
         {cardIndex === 3 && (
-          <>
-            <h2 className="text-[28px] sm:text-[30px] font-black leading-tight tracking-tight text-[#FEF3C7]">
+          <div className="rounded-2xl bg-black/25 border border-white/15 p-4 space-y-2.5">
+            <h2 className="text-xl font-bold tracking-tight text-white">
               STRETCH DREAM: ₹10 LAKH
             </h2>
-            <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
               <div
-                style={{ width: `${stretchPct}%` }}
-                className="h-full bg-amber-400 rounded-full transition-all duration-500"
+                style={{ width: `${Math.max(4, stretchPct)}%` }}
+                className="h-full bg-white rounded-full transition-all duration-500"
               />
             </div>
-            <div className="flex items-center justify-between text-xs font-extrabold pt-1 text-white/80">
+            <div className="flex items-center justify-between text-xs font-semibold text-white/85">
               <span>
-                {unlockedStretch
-                  ? '🔓 UNLOCKED! KEEP GROWING'
-                  : '🔒 LOCKED · UNLOCKS AT ₹5 LAKH'}
+                {unlockedStretch ? '🔓 Unlocked!' : '🔒 Unlocks at ₹5 Lakh'}
               </span>
-              <span>{formatShortINR(savedAmount)} / ₹10L</span>
+              <span className="tabular-nums">
+                {formatShortINR(savedAmount)} / ₹10L
+              </span>
             </div>
-          </>
+          </div>
         )}
       </div>
 
+      {/* Indicator Dots */}
       <div className="flex items-center justify-center gap-1.5 mt-4">
         {[0, 1, 2, 3].map((idx) => (
           <span
             key={idx}
             className={`rounded-full transition-all duration-300 ${
               idx === cardIndex
-                ? 'w-4 h-1.5 bg-amber-400'
-                : 'w-1.5 h-1.5 bg-white/30'
+                ? 'w-4 h-1.5 bg-white'
+                : 'w-1.5 h-1.5 bg-white/35'
             }`}
           />
         ))}
@@ -311,7 +279,7 @@ export const SavingsGoalBanner: React.FC<SavingsGoalBannerProps> = ({
 };
 
 // ============================================================================
-// TAB 2: DREAMS PAGE (Premium Dark Glass Style + Manual IndexedDB Photos)
+// TAB 2: DREAMS PAGE (Obsidian Smoke Glass + Empty IndexedDB Photo Frames)
 // ============================================================================
 interface DreamsScreenProps {
   dreams: DreamCardItem[];
@@ -334,15 +302,12 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
   const [photoMap, setPhotoMap] = useState<Record<string, string>>({});
   const [selectedDreamId, setSelectedDreamId] = useState<string | null>(null);
 
-  // 1-Minute Visualise state
   const [visualising, setVisualising] = useState<boolean>(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(60);
   const [receivedDone, setReceivedDone] = useState<boolean>(false);
 
-  // Delete confirmation ("Sure?") inside Full-Screen View
   const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
 
-  // Add / Edit Dream Modal state
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingDreamId, setEditingDreamId] = useState<string | null>(null);
   const [formTitle, setFormTitle] = useState<string>('');
@@ -350,12 +315,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
   const [formDate, setFormDate] = useState<string>('2027-06-30');
   const [formPhotoPreview, setFormPhotoPreview] = useState<string>('');
 
-  // File input refs for empty cards & full-screen change photo
   const cardFileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const fullScreenFileRef = useRef<HTMLInputElement | null>(null);
   const modalFileRef = useRef<HTMLInputElement | null>(null);
 
-  // Pan (drag to move) & Pinch to zoom state for photo frame
   const dragStartRef = useRef<{
     dreamId: string;
     startX: number;
@@ -369,7 +332,6 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
     origZoom: number;
   } | null>(null);
 
-  // Load saved photos from IndexedDB on mount
   useEffect(() => {
     let mounted = true;
     getAllDreamPhotosFromDb().then((loaded) => {
@@ -382,7 +344,6 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
     };
   }, []);
 
-  // 1-Minute Visualise countdown
   useEffect(() => {
     if (!visualising) return;
     const timer = setInterval(() => {
@@ -403,7 +364,6 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
   const selectedDream =
     dreams.find((d) => d.id === selectedDreamId) || null;
 
-  // Handle picking a photo for a dream card -> Resize to max 1200px wide & save in IndexedDB
   const handleSelectPhotoForDream = async (
     dreamId: string,
     file?: File | null
@@ -431,7 +391,6 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
     playStepChime();
   };
 
-  // Drag to move & Pinch to zoom handlers on photo frames
   const handlePointerDown = (
     dream: DreamCardItem,
     clientX: number,
@@ -488,7 +447,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
       const ratio = dist / pinchStartDistRef.current.startDist;
       const nextZoom = Math.max(
         1,
-        Math.min(3, Math.round(pinchStartDistRef.current.origZoom * ratio * 100) / 100)
+        Math.min(
+          3,
+          Math.round(pinchStartDistRef.current.origZoom * ratio * 100) / 100
+        )
       );
       onUpdateDream(pinchStartDistRef.current.dreamId, { zoom: nextZoom });
     } else if (e.touches.length === 1 && dragStartRef.current) {
@@ -496,7 +458,6 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
     }
   };
 
-  // Enforce maximum 4 words on Dream name input
   const handleTitleInput = (val: string) => {
     const words = val.trim().split(/\s+/);
     if (words.length > 4 && val.endsWith(' ')) return;
@@ -572,19 +533,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
   return (
     <div className="space-y-4 pb-32 pt-1 text-white">
       {/* ====================================================================
-          FULL-SCREEN DREAM VIEW (Reference Left Phone Style)
-          Big photo frame (drag to move, pinch/slider to zoom), dream name,
-          days left, "Visualise 1 min", "Change photo", "Remove photo", Edit & Delete
+          FULL-SCREEN DREAM VIEW (Obsidian Electric Backdrop)
           ==================================================================== */}
       {selectedDream && (
-        <div
-          style={{
-            background:
-              'radial-gradient(circle at 50% 22%, #0E4D64 0%, #051C28 60%, #020A10 100%)',
-          }}
-          className="fixed inset-0 z-50 flex flex-col justify-between px-5 py-6 text-white overflow-y-auto"
-        >
-          {/* Top Bar: Back + Edit + Delete ("Sure?" check) */}
+        <div className="fixed inset-0 z-50 sss-canvas flex flex-col justify-between px-5 py-6 text-white overflow-y-auto">
           <div className="max-w-md w-full mx-auto flex items-center justify-between">
             <button
               onClick={() => {
@@ -593,7 +545,7 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                 setSelectedDreamId(null);
                 setConfirmDelete(false);
               }}
-              className="px-4 py-2 rounded-full bg-white/10 border border-white/20 text-xs font-extrabold backdrop-blur-xl"
+              className="min-h-[44px] px-4 rounded-full dusk-glass text-xs font-bold"
             >
               ← Back
             </button>
@@ -601,7 +553,7 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => openEditDreamModal(selectedDream)}
-                className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center"
+                className="w-11 h-11 rounded-full dusk-glass flex items-center justify-center"
                 title="Edit dream"
               >
                 <Pencil className="w-4 h-4" />
@@ -616,14 +568,14 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                     removeDreamPhotoFromDb(idToRemove);
                     onDeleteDream(idToRemove);
                   }}
-                  className="px-3.5 py-1.5 rounded-full bg-rose-500 text-white text-xs font-black shadow-lg"
+                  className="min-h-[44px] px-4 rounded-full bg-rose-500 text-white text-xs font-bold shadow-lg"
                 >
                   Sure?
                 </button>
               ) : (
                 <button
                   onClick={() => setConfirmDelete(true)}
-                  className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-rose-300"
+                  className="w-11 h-11 rounded-full dusk-glass flex items-center justify-center text-rose-300"
                   title="Delete dream"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -632,7 +584,6 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
             </div>
           </div>
 
-          {/* Center Tall Rounded Frosted Photo Frame (Drag to move & Pinch to zoom) */}
           <div className="max-w-md w-full mx-auto my-3 space-y-3">
             <div
               onMouseDown={(e) =>
@@ -648,7 +599,7 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
               }
               onTouchMove={handleTouchMovePhoto}
               onTouchEnd={handlePointerUp}
-              className={`relative w-full h-[46vh] min-h-[300px] rounded-[38px] border-2 border-white/25 bg-white/[0.06] backdrop-blur-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)] select-none ${
+              className={`relative w-full h-[46vh] min-h-[300px] rounded-[34px] sss-smoke-card overflow-hidden select-none ${
                 visualising ? 'animate-breathe' : ''
               }`}
             >
@@ -666,30 +617,40 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                     }}
                     className="w-full h-full object-cover cursor-grab active:cursor-grabbing transition-transform duration-75"
                   />
-                  <div className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white/90 pointer-events-none">
+                  <div className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-white/90 pointer-events-none">
                     Drag to move · Pinch to zoom
                   </div>
                 </>
               ) : (
                 <button
                   onClick={() => fullScreenFileRef.current?.click()}
-                  className="w-full h-full flex flex-col items-center justify-center gap-3 text-white/80 hover:text-white transition-colors"
+                  className="w-full h-full flex flex-col items-center justify-center gap-3 text-white/85 hover:text-white transition-colors"
                 >
                   <div className="w-16 h-16 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-3xl">
                     +
                   </div>
-                  <span className="text-base font-extrabold tracking-wide">
+                  <span className="text-base font-bold tracking-wide">
                     Add photo
                   </span>
                 </button>
               )}
+
+              {visualising && (
+                <div className="absolute inset-0 bg-black/45 backdrop-blur-xs flex flex-col items-center justify-center pointer-events-none">
+                  <div className="font-dotmatrix text-4xl text-white">
+                    0:{String(secondsLeft).padStart(2, '0')}
+                  </div>
+                  <div className="text-xs font-semibold uppercase tracking-widest text-sky-200 mt-1">
+                    Feel it real
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Smooth Zoom Control Bar + Remove Photo when photo exists */}
             {photoMap[selectedDream.id] && (
               <div className="flex items-center justify-between gap-3 px-2">
                 <div className="flex items-center gap-2 flex-1">
-                  <ZoomIn className="w-4 h-4 text-cyan-300 shrink-0" />
+                  <ZoomIn className="w-4 h-4 text-white/80 shrink-0" />
                   <input
                     type="range"
                     min="1"
@@ -701,48 +662,40 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                         zoom: parseFloat(e.target.value),
                       })
                     }
-                    className="w-full accent-cyan-400"
+                    className="w-full accent-[#2E8BFF]"
                   />
                 </div>
                 <button
                   onClick={() => handleRemovePhoto(selectedDream.id)}
-                  className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-rose-200 hover:bg-rose-500/20"
+                  className="min-h-[36px] px-3.5 rounded-full dusk-glass text-xs font-bold text-rose-200"
                 >
                   Remove photo
                 </button>
               </div>
             )}
 
-            {/* Dream Name & Days Left (Reference Left Phone Bottom Typography) */}
             <div className="pt-1 px-1">
               <div className="flex items-center gap-2">
-                <span className="px-3 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-extrabold">
-                  {getDaysLeftForDate(selectedDream.targetDate)} days
+                <span className="font-dotmatrix px-3 py-0.5 rounded-full dusk-glass text-xs">
+                  {getDaysLeftForDate(selectedDream.targetDate)} DAYS
                 </span>
-                <span className="text-xs font-bold text-white/60">
+                <span className="text-xs font-semibold text-white/65">
                   {selectedDream.category}
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-black tracking-tight mt-2">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mt-2">
                 {selectedDream.title}
               </h1>
 
-              {visualising && (
-                <div className="mt-2 text-2xl font-black text-cyan-300">
-                  Visualising... 0:{String(secondsLeft).padStart(2, '0')}
-                </div>
-              )}
-
               {receivedDone && (
-                <div className="mt-2 py-2.5 px-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-serif-calm text-xl font-bold">
-                  I am receiving this
+                <div className="mt-2 py-2.5 px-4 rounded-2xl sss-blue-card text-white text-base font-bold">
+                  ✨ I am receiving this
                 </div>
               )}
             </div>
           </div>
 
-          {/* Hidden File Input for Change Photo */}
           <input
             ref={fullScreenFileRef}
             type="file"
@@ -756,11 +709,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
             className="hidden"
           />
 
-          {/* 2 Primary Bottom Buttons: "Visualise 1 min" and "Change photo" */}
           <div className="max-w-md w-full mx-auto grid grid-cols-2 gap-3 pt-2">
             <button
               onClick={() => fullScreenFileRef.current?.click()}
-              className="py-4 rounded-full bg-white/10 backdrop-blur-xl border border-white/25 text-white font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
+              className="min-h-[48px] py-3.5 rounded-full dusk-glass text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
             >
               <Camera className="w-4 h-4" />
               <span>Change photo</span>
@@ -775,7 +727,7 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                 setCalmMusicPlaying(true);
               }}
               disabled={visualising}
-              className="py-4 rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-white font-extrabold text-sm shadow-[0_0_24px_rgba(56,189,248,0.45)] disabled:opacity-60 active:scale-95 transition-transform"
+              className="min-h-[48px] py-3.5 rounded-full bg-white text-[#09090B] font-extrabold text-sm shadow-lg disabled:opacity-60 active:scale-95 transition-transform"
             >
               {visualising ? 'Visualising...' : 'Visualise 1 min'}
             </button>
@@ -785,34 +737,28 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
 
       {/* ====================================================================
           ADD OR EDIT A DREAM MODAL
-          Name (max 4 words), Type, Target Date, and Add Photo
           ==================================================================== */}
       {formOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center p-5">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-5">
           <form
             onSubmit={handleSaveDreamForm}
-            style={{
-              background:
-                'linear-gradient(155deg, rgba(12, 38, 52, 0.96) 0%, rgba(5, 20, 30, 0.98) 100%)',
-            }}
-            className="w-full max-w-sm rounded-[32px] border border-white/25 p-6 space-y-4 text-white shadow-2xl"
+            className="w-full max-w-sm rounded-[32px] sss-smoke-card p-6 space-y-4 text-white shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-black">
+              <h2 className="text-xl font-bold">
                 {editingDreamId ? 'Edit Dream' : 'Add Dream'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
+                className="w-10 h-10 rounded-full dusk-glass flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Name (maximum 4 words) */}
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-white/70 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-white/65 mb-1">
                 Dream Name (max 4 words)
               </label>
               <input
@@ -821,13 +767,12 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                 placeholder="e.g. My Dream Car"
                 value={formTitle}
                 onChange={(e) => handleTitleInput(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-white font-extrabold focus:outline-none"
+                className="w-full px-4 py-3 rounded-2xl bg-white/[0.06] border border-white/15 text-white font-bold focus:outline-none placeholder:text-white/40"
               />
             </div>
 
-            {/* Pick a Type */}
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-white/70 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-white/65 mb-1">
                 Type
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -836,10 +781,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                     key={cat}
                     type="button"
                     onClick={() => setFormCategory(cat)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+                    className={`min-h-[36px] px-3.5 rounded-full text-xs font-bold transition-all ${
                       formCategory === cat
-                        ? 'bg-white text-[#041822]'
-                        : 'bg-white/10 border border-white/15 text-white/80'
+                        ? 'bg-white text-[#09090B]'
+                        : 'bg-white/[0.06] border border-white/15 text-white/80'
                     }`}
                   >
                     {cat}
@@ -848,20 +793,18 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
               </div>
             </div>
 
-            {/* Pick a Target Date */}
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-white/70 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-white/65 mb-1">
                 Target Date
               </label>
               <input
                 type="date"
                 value={formDate}
                 onChange={(e) => setFormDate(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-white font-extrabold focus:outline-none"
+                className="w-full px-4 py-3 rounded-2xl bg-white/[0.06] border border-white/15 text-white font-bold focus:outline-none"
               />
             </div>
 
-            {/* Add Photo in Form */}
             <div>
               <input
                 ref={modalFileRef}
@@ -878,7 +821,7 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
               <button
                 type="button"
                 onClick={() => modalFileRef.current?.click()}
-                className="w-full py-3 rounded-2xl bg-white/10 border border-dashed border-white/30 text-xs font-extrabold flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] py-3 rounded-2xl bg-white/[0.06] border border-dashed border-white/25 text-xs font-bold flex items-center justify-center gap-2"
               >
                 <Camera className="w-4 h-4" />
                 <span>
@@ -891,13 +834,13 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="py-3.5 rounded-full bg-white/10 text-white font-extrabold text-sm"
+                className="min-h-[44px] py-3 rounded-full dusk-glass text-white font-bold text-sm"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="py-3.5 rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-white font-extrabold text-sm shadow-lg"
+                className="min-h-[44px] py-3 rounded-full bg-white text-[#09090B] font-extrabold text-sm shadow-lg"
               >
                 Save
               </button>
@@ -906,10 +849,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
         </div>
       )}
 
-      {/* 1. SAVINGS GOAL BANNER AT THE TOP */}
+      {/* 1. ELECTRIC BLUE SAVINGS GOAL BANNER */}
       <SavingsGoalBanner money={money} darkGlass={true} />
 
-      {/* 2. ROW OF SMALL ROUND CHIPS TO FILTER: "All", "Car", "Trip", "Home", "Gold", "Film", "Business" */}
+      {/* 2. CATEGORY CHIPS (Reference Top Bar Pill Style) */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
         {FILTER_CHIPS.map((chip) => {
           const active = activeFilter === chip;
@@ -920,10 +863,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                 playStepChime();
                 setActiveFilter(chip);
               }}
-              className={`px-4 py-2 rounded-full text-xs font-extrabold shrink-0 transition-all ${
+              className={`min-h-[38px] px-4 rounded-full text-xs font-bold shrink-0 transition-all ${
                 active
-                  ? 'bg-white text-[#041822] shadow-[0_4px_16px_rgba(255,255,255,0.28)]'
-                  : 'bg-white/[0.07] border border-white/18 text-white/80 hover:bg-white/12'
+                  ? 'bg-white text-[#09090B] shadow-md'
+                  : 'bg-white/[0.05] border border-violet-300/20 text-white/80 hover:bg-white/10'
               }`}
             >
               {chip}
@@ -932,7 +875,7 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
         })}
       </div>
 
-      {/* 3. VERTICAL LIST OF BIG PHOTO CARDS, ONE PER ROW, FULL WIDTH */}
+      {/* 3. VERTICAL LIST OF EMPTY FROSTED SMOKE PHOTO FRAMES (IndexedDB) */}
       <div className="space-y-4">
         {filteredDreams.map((dream) => {
           const photoUrl = photoMap[dream.id];
@@ -950,18 +893,12 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                   cardFileInputRefs.current[dream.id]?.click();
                 }
               }}
-              className={`relative w-full h-56 sm:h-64 rounded-[32px] overflow-hidden cursor-pointer select-none transition-all duration-300 border ${
+              className={`sss-smoke-card relative w-full h-56 sm:h-64 rounded-[30px] overflow-hidden cursor-pointer select-none transition-all duration-300 ${
                 dream.achieved
-                  ? 'border-amber-400 shadow-[0_0_28px_rgba(251,191,36,0.35)]'
-                  : 'border-white/22 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.6)]'
+                  ? 'ring-2 ring-[#2E8BFF] shadow-[0_0_26px_rgba(46,139,255,0.45)]'
+                  : ''
               }`}
-              style={{
-                background:
-                  'linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(14, 58, 78, 0.35) 100%)',
-                backdropFilter: 'blur(20px)',
-              }}
             >
-              {/* Hidden file input for this card */}
               <input
                 ref={(el) => {
                   cardFileInputRefs.current[dream.id] = el;
@@ -975,7 +912,6 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                 className="hidden"
               />
 
-              {/* Photo or Empty Frosted Glass Frame ("+" and "Add photo") */}
               {photoUrl ? (
                 <img
                   src={photoUrl}
@@ -991,41 +927,36 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/80 hover:text-white transition-colors">
-                  <div className="w-14 h-14 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-3xl font-light shadow-inner">
+                  <div className="w-14 h-14 rounded-full bg-white/[0.08] border border-white/20 flex items-center justify-center text-3xl font-light">
                     +
                   </div>
-                  <span className="text-sm font-extrabold tracking-wide">
+                  <span className="text-sm font-bold tracking-wide">
                     Add photo
                   </span>
                 </div>
               )}
 
-              {/* Top-Left: Frosted Glass Tag with Days Left (example: "225 days") */}
-              <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/35 backdrop-blur-xl border border-white/22 text-xs font-extrabold text-white tracking-wide">
-                {daysLeft} days
+              <div className="font-dotmatrix absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-xs text-white tracking-wide">
+                {daysLeft} DAYS
               </div>
 
-              {/* Top-Right: Open Full-Screen Details button even when empty */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   playStepChime();
                   setSelectedDreamId(dream.id);
                 }}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/35 backdrop-blur-xl border border-white/22 flex items-center justify-center text-white/85 hover:text-white"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white/90 hover:text-white"
                 title="Open Dream"
               >
-                <Pencil className="w-3.5 h-3.5" />
+                <Pencil className="w-4 h-4" />
               </button>
 
-              {/* Bottom Bar: Glass Name Bar at Bottom-Left + Round Glass "Achieved" Button at Bottom-Right */}
               <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                {/* Frosted Glass Name Pill Bar (Reference Right Phone Style) */}
-                <div className="flex-1 px-4 py-2.5 rounded-full bg-white/15 backdrop-blur-xl border border-white/25 text-sm font-extrabold text-white truncate shadow-sm">
+                <div className="flex-1 px-4 py-2.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-sm font-bold text-white truncate">
                   {dream.title}
                 </div>
 
-                {/* Small Round Glass Button at Bottom-Right: Tap to mark "Achieved" (glows gold + confetti) */}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1040,24 +971,21 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                     }
                   }}
                   title={dream.achieved ? 'Achieved!' : 'Mark Achieved'}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                  className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all ${
                     dream.achieved
-                      ? 'bg-amber-400 text-slate-950 border-2 border-amber-200 shadow-[0_0_20px_rgba(251,191,36,0.9)] scale-105'
-                      : 'bg-white/18 backdrop-blur-xl border border-white/30 text-white hover:bg-white/25'
+                      ? 'bg-white text-[#09090B] shadow-[0_0_20px_rgba(255,255,255,0.7)] scale-105'
+                      : 'bg-black/55 backdrop-blur-xl border border-white/25 text-white hover:bg-white/20'
                   }`}
                 >
                   <Check className="w-4 h-4 stroke-[3]" />
                 </button>
               </div>
 
-              {/* Thin Progress Line Along the Bottom Edge of the Photo */}
               <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/15">
                 <div
                   style={{ width: `${pct}%` }}
                   className={`h-full transition-all duration-500 ${
-                    dream.achieved
-                      ? 'bg-amber-400'
-                      : 'bg-gradient-to-r from-cyan-400 to-emerald-400'
+                    dream.achieved ? 'bg-[#2E8BFF]' : 'bg-white'
                   }`}
                 />
               </div>
@@ -1066,11 +994,11 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
         })}
       </div>
 
-      {/* FLOATING ROUND "+" BUTTON AT THE BOTTOM-RIGHT TO ADD A NEW DREAM */}
+      {/* FLOATING ROUND "+" BUTTON */}
       <button
         onClick={openAddDreamModal}
         aria-label="Add new dream"
-        className="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-full bg-gradient-to-tr from-[#0284C7] to-[#38BDF8] text-white border border-white/35 shadow-[0_0_25px_rgba(56,189,248,0.6)] flex items-center justify-center active:scale-90 transition-transform"
+        className="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-full bg-white text-[#09090B] shadow-[0_12px_30px_rgba(46,139,255,0.45)] flex items-center justify-center active:scale-90 transition-transform"
       >
         <Plus className="w-7 h-7 stroke-[2.5]" />
       </button>
@@ -1079,7 +1007,7 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
 };
 
 // ============================================================================
-// TAB 3: MONEY TAB
+// TAB 3: MONEY TAB (Reference Electric Blue + Smoke + Magenta Bento Grid)
 // ============================================================================
 interface MoneyScreenProps {
   money: MoneyStateData;
@@ -1096,7 +1024,6 @@ interface MoneyScreenProps {
 export const MoneyScreen: React.FC<MoneyScreenProps> = ({
   money,
   onSaveEntry,
-  isNight,
 }) => {
   const [showAddSheet, setShowAddSheet] = useState<boolean>(false);
   const [salesVal, setSalesVal] = useState<string>('');
@@ -1126,28 +1053,20 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-28 pt-2">
+    <div className="space-y-4 pb-28 pt-2 text-white">
       {showAddSheet && (
-        <div
-          className={`fixed inset-0 z-50 flex items-center justify-center p-5 ${
-            isNight
-              ? 'bg-[#0F1A2C]/95 text-white'
-              : 'bg-[#FAF8F5]/95 text-[#1F2937]'
-          }`}
-        >
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-5">
           <form
             onSubmit={handleSave}
-            className={`w-full max-w-sm rounded-[32px] p-6 space-y-4 ${
-              isNight ? 'night-card' : 'pastel-white'
-            }`}
+            className="w-full max-w-sm rounded-[30px] sss-smoke-card p-6 space-y-4"
           >
-            <h2 className="font-serif-calm text-2xl font-bold text-center">
+            <h2 className="text-2xl font-bold text-center tracking-tight">
               Add Daily
             </h2>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl p-3.5 pastel-peach">
-                <label className="block text-xs font-extrabold opacity-70 mb-1">
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
                   Sales
                 </label>
                 <input
@@ -1155,12 +1074,12 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
                   placeholder="0"
                   value={salesVal}
                   onChange={(e) => setSalesVal(e.target.value)}
-                  className="w-full bg-transparent text-2xl font-black focus:outline-none"
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-2xl p-3.5 pastel-sky">
-                <label className="block text-xs font-extrabold opacity-70 mb-1">
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
                   Costs
                 </label>
                 <input
@@ -1168,12 +1087,12 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
                   placeholder="0"
                   value={costsVal}
                   onChange={(e) => setCostsVal(e.target.value)}
-                  className="w-full bg-transparent text-2xl font-black focus:outline-none"
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-2xl p-3.5 pastel-lavender">
-                <label className="block text-xs font-extrabold opacity-70 mb-1">
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
                   Loan paid
                 </label>
                 <input
@@ -1181,12 +1100,12 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
                   placeholder="0"
                   value={loanPaidVal}
                   onChange={(e) => setLoanPaidVal(e.target.value)}
-                  className="w-full bg-transparent text-2xl font-black focus:outline-none"
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-2xl p-3.5 pastel-mint">
-                <label className="block text-xs font-extrabold opacity-70 mb-1">
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
                   Saved
                 </label>
                 <input
@@ -1194,12 +1113,12 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
                   placeholder="0"
                   value={savedVal}
                   onChange={(e) => setSavedVal(e.target.value)}
-                  className="w-full bg-transparent text-2xl font-black focus:outline-none"
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
                 />
               </div>
 
-              <div className="col-span-2 rounded-2xl p-3.5 pastel-teal flex items-center justify-between gap-3">
-                <label className="text-xs font-extrabold opacity-75">
+              <div className="col-span-2 rounded-2xl p-3.5 bg-white/[0.06] border border-white/15 flex items-center justify-between gap-3">
+                <label className="text-xs font-bold text-white/75">
                   Orders today
                 </label>
                 <input
@@ -1207,7 +1126,7 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
                   placeholder="25"
                   value={ordersTodayVal}
                   onChange={(e) => setOrdersTodayVal(e.target.value)}
-                  className="w-28 text-right bg-transparent text-2xl font-black focus:outline-none"
+                  className="font-dotmatrix w-28 text-right bg-transparent text-2xl text-white focus:outline-none"
                 />
               </div>
             </div>
@@ -1216,13 +1135,13 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddSheet(false)}
-                className="py-3.5 rounded-full bg-slate-100 text-[#1F2937] font-extrabold text-sm"
+                className="min-h-[46px] py-3 rounded-full dusk-glass text-white font-bold text-sm"
               >
                 Back
               </button>
               <button
                 type="submit"
-                className="py-3.5 rounded-full bg-[#2D8A6E] text-white font-extrabold text-sm shadow-md"
+                className="min-h-[46px] py-3 rounded-full bg-white text-[#09090B] font-extrabold text-sm shadow-md"
               >
                 Save
               </button>
@@ -1231,25 +1150,95 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
         </div>
       )}
 
-      <div
-        className={`rounded-[28px] p-5 ${
-          isNight ? 'night-card' : 'pastel-white'
-        }`}
-      >
+      {/* Hero Electric Blue Card: Loans Left + White "↗" Add Daily Trigger */}
+      <div className="sss-blue-card rounded-[30px] p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-white/90">
+            Loans Left
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowAddSheet(true)}
+            aria-label="Add daily numbers"
+            title="Add Daily"
+            className="w-10 h-10 rounded-full bg-white text-[#09090B] flex items-center justify-center text-sm font-extrabold shadow-md active:scale-95 transition-transform"
+          >
+            ↗
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-dotmatrix text-3xl sm:text-4xl text-white tracking-tight">
+              {formatShortINR(money.loansLeft)}
+            </div>
+            <p className="text-xs font-medium text-sky-100/75 mt-1">
+              Target: Loan Free by 2027
+            </p>
+          </div>
+
+          <div className="w-16 h-16 rounded-full border-2 border-dashed border-white/60 bg-black/25 flex items-center justify-center">
+            <span className="font-dotmatrix text-xs text-white">
+              {money.ordersToday ?? 25} ord
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2-Column Bento Row: Smoke Saved Card + Magenta Profit Card */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="sss-smoke-card rounded-[28px] p-5 flex flex-col justify-between min-h-[132px]">
+          <span className="text-xs font-semibold text-white/70">Saved</span>
+          <div className="font-dotmatrix text-2xl sm:text-3xl text-white mt-2">
+            {formatShortINR(money.saved)}
+          </div>
+          <span className="text-[11px] font-medium text-white/45 mt-2">
+            Goal ₹5L
+          </span>
+        </div>
+
+        <div className="sss-magenta-card rounded-[28px] p-5 flex flex-col justify-between min-h-[132px]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-white/80">Profit</span>
+            <span className="w-2 h-2 rounded-full bg-white" />
+          </div>
+          <div className="font-dotmatrix text-2xl sm:text-3xl text-white mt-2">
+            {formatShortINR(money.profit)}
+          </div>
+          <span className="text-[11px] font-medium text-white/70 mt-2">
+            Latest net
+          </span>
+        </div>
+      </div>
+
+      {/* Weekly Activity Bar Chart Card (Smoke Glass) */}
+      <div className="sss-smoke-card rounded-[28px] p-5">
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-sm font-bold tracking-tight text-white">
+            Weekly Flow
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-[11px] font-semibold text-white/75 tabular-nums">
+            This week
+          </span>
+        </div>
+
         <div className="flex items-end justify-between gap-2.5 h-28 px-2">
           {money.weeklyBars.map((bar, idx) => (
             <div
               key={idx}
-              className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+              className="flex-1 flex flex-col items-center gap-2 h-full justify-end"
             >
               <div
                 style={{
                   height: `${bar.pct}%`,
-                  backgroundColor: bar.color,
+                  background:
+                    idx % 2 === 0
+                      ? 'linear-gradient(180deg, #60A5FA 0%, #1D4ED8 100%)'
+                      : 'linear-gradient(180deg, #F472B6 0%, #9D174D 100%)',
                 }}
-                className="w-full max-w-[28px] rounded-full transition-all duration-500"
+                className="w-full max-w-[24px] rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(46,139,255,0.3)]"
               />
-              <span className="text-[11px] font-extrabold opacity-55">
+              <span className="font-dotmatrix text-[11px] text-white/60">
                 {bar.day}
               </span>
             </div>
@@ -1257,60 +1246,14 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
         </div>
       </div>
 
-      <div className="space-y-3.5">
-        <div
-          className={`rounded-[28px] p-5 flex items-center justify-between ${
-            isNight ? 'night-card' : 'pastel-peach'
-          }`}
-        >
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider opacity-65">
-              Loans left
-            </span>
-            <div className="text-3xl sm:text-4xl font-black tracking-tight mt-1">
-              {formatShortINR(money.loansLeft)}
-            </div>
-          </div>
-          <PastelCardIllustration variant="calm" size={64} />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3.5">
-          <div
-            className={`rounded-[28px] p-5 ${
-              isNight ? 'night-card' : 'pastel-mint'
-            }`}
-          >
-            <span className="text-xs font-extrabold uppercase tracking-wider opacity-65">
-              Saved
-            </span>
-            <div className="text-2xl sm:text-3xl font-black tracking-tight mt-1.5">
-              {formatShortINR(money.saved)}
-            </div>
-          </div>
-
-          <div
-            className={`rounded-[28px] p-5 ${
-              isNight ? 'night-card' : 'pastel-lavender'
-            }`}
-          >
-            <span className="text-xs font-extrabold uppercase tracking-wider opacity-65">
-              Profit
-            </span>
-            <div className="text-2xl sm:text-3xl font-black tracking-tight mt-1.5">
-              {formatShortINR(money.profit)}
-            </div>
-          </div>
-        </div>
-      </div>
-
       <button
         onClick={() => setShowAddSheet(true)}
-        className="w-full py-4 rounded-full bg-[#2D8A6E] text-white font-extrabold text-base shadow-sm active:scale-[0.99] transition-transform"
+        className="w-full min-h-[50px] py-3.5 rounded-full bg-white text-[#09090B] font-extrabold text-sm shadow-[0_10px_28px_rgba(46,139,255,0.3)] active:scale-[0.99] transition-transform"
       >
         Add Daily
       </button>
 
-      <p className="text-center text-xs font-bold opacity-65 pt-1">
+      <p className="text-center text-xs font-medium text-white/55 pt-1">
         “{advisorQuote.quote}” — {advisorQuote.author}
       </p>
     </div>
