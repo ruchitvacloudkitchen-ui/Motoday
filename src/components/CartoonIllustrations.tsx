@@ -383,16 +383,6 @@ const CARD_BLOB_PALETTES = [
   { wave1: '#3B82F6', wave2: '#6366F1', base: '#081029' }, // 8. Cobalt
 ];
 
-const AFFIRMATION_LISTEN_LINES = [
-  'Hello! Do you want more money in your life?',
-  'Positive affirmations are short, happy sentences. When you say them again and again, your mind starts to believe them. Then you take better actions.',
-  'Now repeat after me.',
-  'Money will come to me.',
-  'I will attract more money.',
-  'I am ready to receive wealth.',
-  'Well done. Say these every morning.',
-];
-
 export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
   cards,
   currentIndex,
@@ -401,29 +391,6 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
 }) => {
   const [isPaused, setIsPaused] = React.useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = React.useState<boolean>(false);
-  const [isSpeaking, setIsSpeaking] = React.useState<boolean>(false);
-  const speechSessionRef = React.useRef<number>(0);
-  const activeUtteranceRef = React.useRef<SpeechSynthesisUtterance | null>(
-    null
-  );
-  const pauseTimerRef = React.useRef<number | null>(null);
-
-  const stopAffirmationSpeech = React.useCallback(() => {
-    speechSessionRef.current += 1;
-    if (pauseTimerRef.current !== null) {
-      window.clearTimeout(pauseTimerRef.current);
-      pauseTimerRef.current = null;
-    }
-    activeUtteranceRef.current = null;
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore cancel error
-      }
-    }
-    setIsSpeaking(false);
-  }, []);
 
   React.useEffect(() => {
     const onVis = () => setIsPaused(document.hidden);
@@ -436,69 +403,8 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
     return () => {
       document.removeEventListener('visibilitychange', onVis);
       mq.removeEventListener('change', onMq);
-      stopAffirmationSpeech();
     };
-  }, [stopAffirmationSpeech]);
-
-  const startAffirmationSpeech = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      return;
-    }
-
-    stopAffirmationSpeech();
-    const sessionId = speechSessionRef.current;
-    setIsSpeaking(true);
-
-    const speakLineAt = (idx: number) => {
-      if (speechSessionRef.current !== sessionId) return;
-      if (idx >= AFFIRMATION_LISTEN_LINES.length) {
-        activeUtteranceRef.current = null;
-        setIsSpeaking(false);
-        return;
-      }
-
-      const utterance = new SpeechSynthesisUtterance(
-        AFFIRMATION_LISTEN_LINES[idx]
-      );
-      utterance.lang = 'en-IN';
-      utterance.rate = 0.9;
-
-      const voices = window.speechSynthesis.getVoices();
-      const inVoice = voices.find((v) =>
-        v.lang.toLowerCase().startsWith('en-in')
-      );
-      if (inVoice) {
-        utterance.voice = inVoice;
-      }
-
-      utterance.onend = () => {
-        if (speechSessionRef.current !== sessionId) return;
-        pauseTimerRef.current = window.setTimeout(() => {
-          speakLineAt(idx + 1);
-        }, 300);
-      };
-
-      utterance.onerror = () => {
-        if (speechSessionRef.current !== sessionId) return;
-        activeUtteranceRef.current = null;
-        setIsSpeaking(false);
-      };
-
-      activeUtteranceRef.current = utterance;
-      window.speechSynthesis.speak(utterance);
-    };
-
-    speakLineAt(0);
-  };
-
-  const handleToggleListen = (e: React.MouseEvent | React.KeyboardEvent) => {
-    e.stopPropagation();
-    if (isSpeaking) {
-      stopAffirmationSpeech();
-    } else {
-      startAffirmationSpeech();
-    }
-  };
+  }, []);
 
   const total = cards.length || 1;
   const activeCard = cards[currentIndex % total] || cards[0];
@@ -718,60 +624,8 @@ export const ManifestationBanner: React.FC<ManifestationBannerProps> = ({
         </p>
       </div>
 
-      {/* Listen / Stop Speech Button */}
-      <div className="relative z-10 flex items-center justify-center mt-4">
-        <button
-          type="button"
-          onClick={handleToggleListen}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.stopPropagation();
-            }
-          }}
-          className={`min-h-[40px] px-5 py-2 rounded-full text-xs font-extrabold tracking-wide inline-flex items-center gap-2 shadow-sm transition-all active:scale-95 ${
-            isSpeaking
-              ? 'bg-white text-[#14171A]'
-              : 'bg-white/20 backdrop-blur-md border border-white/35 text-white hover:bg-white/30'
-          }`}
-        >
-          {isSpeaking ? (
-            <>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <rect x="6" y="6" width="12" height="12" rx="2" />
-              </svg>
-              <span>Stop</span>
-            </>
-          ) : (
-            <>
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-              </svg>
-              <span>Listen</span>
-            </>
-          )}
-        </button>
-      </div>
-
       {/* Indicator Dots */}
-      <div className="relative z-10 flex items-center justify-center gap-1.5 mt-3.5 flex-wrap max-w-xs mx-auto">
+      <div className="relative z-10 flex items-center justify-center gap-1.5 mt-4 flex-wrap max-w-xs mx-auto">
         {cards.map((c, idx) => {
           const isActive = idx === currentIndex;
           return (

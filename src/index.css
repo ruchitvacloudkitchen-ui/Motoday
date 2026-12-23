@@ -39,14 +39,14 @@
   letter-spacing: 0.04em;
 }
 
-/* Reference Theme: Deep Obsidian Micro-Dot Matrix & Violet Aura Canvas */
+/* Reference Theme: Deep Obsidian Micro-Dot Matrix with Electric Cobalt & Neon Green Aura */
 .sss-canvas {
   background-color: #06060C;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(91, 33, 182, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 18% 12%, rgba(57, 255, 20, 0.14) 0%, transparent 42%),
     radial-gradient(circle at 86% 62%, rgba(29, 78, 216, 0.24) 0%, transparent 48%),
-    radial-gradient(circle at 12% 88%, rgba(157, 23, 77, 0.2) 0%, transparent 44%),
-    radial-gradient(rgba(167, 139, 250, 0.16) 1px, transparent 1px);
+    radial-gradient(circle at 12% 88%, rgba(34, 197, 94, 0.16) 0%, transparent 44%),
+    radial-gradient(rgba(57, 255, 20, 0.12) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 14px 14px;
 }
 
@@ -58,6 +58,17 @@
   border: 1px solid rgba(147, 197, 253, 0.35);
   box-shadow:
     0 22px 50px -15px rgba(37, 99, 235, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+/* Neon Dark Pink Radial Glow Card (matches Loans Left filled card style) */
+.sss-neon-pink-card {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(36, 4, 24, 0.92) 0%, rgba(152, 12, 84, 0.95) 54%, #FF2E93 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 139, 196, 0.42);
+  box-shadow:
+    0 22px 50px -15px rgba(255, 46, 147, 0.52),
     inset 0 1px 1px rgba(255, 255, 255, 0.35);
 }
 
@@ -270,3 +281,50 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Moving Horizontal Glass Bars Animation behind/over Portrait Window */
+@keyframes glassSlatsDrift {
+  0% {
+    transform: translate3d(0, -14px, 0);
+  }
+  50% {
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes glassSweep {
+  0% {
+    transform: translate3d(-45%, -10%, 0) rotate(12deg);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(45%, 10%, 0) rotate(12deg);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(-45%, -10%, 0) rotate(12deg);
+    opacity: 0.15;
+  }
+}
+
+.animate-glass-slats {
+  will-change: transform;
+  animation: glassSlatsDrift 6s ease-in-out infinite;
+}
+
+.animate-glass-sweep {
+  will-change: transform, opacity;
+  animation: glassSweep 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-glass-slats,
+  .animate-glass-sweep {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+

@@ -162,7 +162,17 @@ export function App() {
           mustDosDate: todayKey,
           mustDosDoneToday: parsed.mustDosDoneToday || 0,
           dreams: Array.isArray(parsed.dreams)
-            ? parsed.dreams
+            ? parsed.dreams.map((d) =>
+                d.id === 'dream_gold'
+                  ? {
+                      ...d,
+                      planHow: d.planHow ?? '100 grams',
+                      planTime: d.planTime ?? '15 Dec 2027',
+                      planPerMonth: d.planPerMonth ?? '8 grams',
+                      planMore: d.planMore ?? '',
+                    }
+                  : d
+              )
             : INITIAL_DREAMS,
         };
       }
@@ -414,6 +424,24 @@ export function App() {
     });
   };
 
+  const handleEditMoney = (updates: {
+    loansLeft: number;
+    saved: number;
+    profit: number;
+    ordersToday: number;
+  }) => {
+    setState((prev) => ({
+      ...prev,
+      money: {
+        ...prev.money,
+        loansLeft: Math.max(0, updates.loansLeft),
+        saved: Math.max(0, updates.saved),
+        profit: Math.max(0, updates.profit),
+        ordersToday: Math.max(0, updates.ordersToday),
+      },
+    }));
+  };
+
   const isNight = theme === 'night';
 
   return (
@@ -515,6 +543,7 @@ export function App() {
             theme={theme}
             onAwardPoints={handleAwardPoints}
             onTriggerConfetti={triggerConfetti}
+            onNavigateTab={setActiveTab}
           />
         )}
 
@@ -533,6 +562,7 @@ export function App() {
           <MoneyScreen
             money={state.money}
             onSaveEntry={handleSaveWeekMoney}
+            onEditMoney={handleEditMoney}
             isNight={isNight}
           />
         )}
@@ -542,7 +572,7 @@ export function App() {
           REFERENCE DARK OBSIDIAN GLASS FLOATING BOTTOM NAV (White Active Pill)
           ==================================================================== */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 px-6 pb-5 pt-2 pointer-events-none">
-        <div className="max-w-[276px] mx-auto h-[62px] rounded-full px-2 flex items-center justify-between bg-[#0B0B14]/85 backdrop-blur-2xl border border-violet-300/20 text-white shadow-[0_14px_38px_rgba(0,0,0,0.65)] pointer-events-auto">
+        <div className="max-w-[276px] mx-auto h-[62px] rounded-full px-2 flex items-center justify-between bg-[#0B0B14]/85 backdrop-blur-2xl border border-[#39FF14]/25 text-white shadow-[0_14px_38px_rgba(0,0,0,0.65)] pointer-events-auto">
           <button
             onClick={() => {
               playStepChime();
@@ -551,7 +581,7 @@ export function App() {
             aria-label="Home"
             className={`min-w-[78px] h-11 rounded-full flex items-center justify-center gap-1.5 px-3 transition-all duration-200 active:scale-95 ${
               activeTab === 'home'
-                ? 'bg-white text-[#09090B] shadow-md'
+                ? 'bg-[#39FF14] text-[#051404] shadow-[0_0_18px_rgba(57,255,20,0.35)]'
                 : 'text-white/70 hover:text-white'
             }`}
           >
@@ -567,7 +597,7 @@ export function App() {
             aria-label="Dreams"
             className={`min-w-[84px] h-11 rounded-full flex items-center justify-center gap-1.5 px-3 transition-all duration-200 active:scale-95 ${
               activeTab === 'dreams'
-                ? 'bg-white text-[#09090B] shadow-md'
+                ? 'bg-[#39FF14] text-[#051404] shadow-[0_0_18px_rgba(57,255,20,0.35)]'
                 : 'text-white/70 hover:text-white'
             }`}
           >
@@ -583,7 +613,7 @@ export function App() {
             aria-label="Money"
             className={`min-w-[82px] h-11 rounded-full flex items-center justify-center gap-1.5 px-3 transition-all duration-200 active:scale-95 ${
               activeTab === 'money'
-                ? 'bg-white text-[#09090B] shadow-md'
+                ? 'bg-[#39FF14] text-[#051404] shadow-[0_0_18px_rgba(57,255,20,0.35)]'
                 : 'text-white/70 hover:text-white'
             }`}
           >

@@ -55,6 +55,10 @@ export interface DreamCardItem {
   zoom: number;
   offsetX: number;
   offsetY: number;
+  planHow?: string;
+  planTime?: string;
+  planPerMonth?: string;
+  planMore?: string;
 }
 
 export interface MoneyStateData {
@@ -810,6 +814,10 @@ export const INITIAL_DREAMS: DreamCardItem[] = [
     zoom: 1,
     offsetX: 0,
     offsetY: 0,
+    planHow: '100 grams',
+    planTime: '15 Dec 2027',
+    planPerMonth: '8 grams',
+    planMore: '',
   },
   {
     id: 'dream_film',

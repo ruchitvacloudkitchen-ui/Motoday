@@ -1,27 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Check, Bell, Calendar, Pause, Play } from 'lucide-react';
+import { Check, Bell, Calendar, Pause, Play, Pencil } from 'lucide-react';
 import {
   DailyTask,
   TimeThemeMode,
   MustDoBoxItem,
   FOCUS_QUOTES,
-  MANIFESTATION_CARDS,
 } from '../data/ruchitvaData';
 import {
   playCoinSound,
   playGentleTaskAlert,
-  playSoftPopSound,
   playStepChime,
   playLoudAlarmSound,
   downloadAlarmIcsFile,
   setCalmMusicPlaying,
 } from '../utils/soundAndVoice';
-import {
-  NatureLandscapeHeader,
-  ManifestationBanner,
-  MeditatingPersonSVG,
-  CakeProgressCard,
-} from './CartoonIllustrations';
+import { MeditatingPersonSVG } from './CartoonIllustrations';
+import { TeluguAffirmationsSection } from './TeluguAffirmationsSection';
 
 interface HomeScreenProps {
   tasks: DailyTask[];
@@ -37,6 +31,7 @@ interface HomeScreenProps {
   theme: TimeThemeMode;
   onAwardPoints: (pts: number) => void;
   onTriggerConfetti: () => void;
+  onNavigateTab?: (tab: 'home' | 'dreams' | 'money') => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -46,15 +41,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onUpdateMustDo,
   onCompleteFirstMustDo,
   mustDosDoneToday,
-  manifestIndex,
-  onAdvanceManifestCard,
-  streak,
-  points,
-  theme,
+  manifestIndex: _manifestIndex,
+  onAdvanceManifestCard: _onAdvanceManifestCard,
+  streak: _streak,
+  points: _points,
+  theme: _theme,
   onAwardPoints,
   onTriggerConfetti,
+  onNavigateTab,
 }) => {
-  const isNight = theme === 'night';
+  const scrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
   const [currentTimeDate, setCurrentTimeDate] = useState<Date>(
     () => new Date()
   );
@@ -82,6 +83,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     null
   );
   const [allThreeCelebrated, setAllThreeCelebrated] = useState<boolean>(false);
+
+  // Edit Current Mission modal state + Must-Do input focus refs
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editTaskTitle, setEditTaskTitle] = useState<string>('');
+  const [editTaskTime, setEditTaskTime] = useState<string>('');
+  const [editTaskBenefit, setEditTaskBenefit] = useState<string>('');
+  const mustDoInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const lastAlertedTaskIdRef = useRef<string | null>(null);
 
@@ -412,11 +420,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const thumbX = 132 + arcR * Math.cos(thumbAngleRad);
   const thumbY = 132 + arcR * Math.sin(thumbAngleRad);
 
-  // Segmented progress meter for Today's 3 Must-Dos
   const completedMustDosCount = Math.min(3, mustDosDoneToday);
-  const totalSegments = 18;
-  const filledSegments = Math.round((completedMustDosCount / 3) * totalSegments);
-  const mustDosLeft = Math.max(0, 3 - completedMustDosCount);
 
   return (
     <div className="space-y-4 pb-28">
@@ -600,36 +604,359 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       )}
 
-      {/* ====================================================================
-          1. CLEAN DARK OBSIDIAN HEADER
-          ==================================================================== */}
-      <NatureLandscapeHeader theme={theme} streak={streak} />
+      {/* EDIT CURRENT MISSION MODAL */}
+      {editingTaskId && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (editingTaskId) {
+                onUpdateTask(editingTaskId, {
+                  title: editTaskTitle.trim() || 'Focus Session',
+                  time: editTaskTime.trim() || 'Now',
+                  benefit: editTaskBenefit.trim(),
+                });
+              }
+              setEditingTaskId(null);
+            }}
+            className="w-full max-w-sm rounded-[28px] bg-[#071226] border border-[#2E8BFF]/45 p-5 space-y-3.5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-white">Edit Mission</h3>
+              <button
+                type="button"
+                onClick={() => setEditingTaskId(null)}
+                className="text-xs font-semibold text-white/55 hover:text-white"
+              >
+                Cancel
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <input
+                type="text"
+                value={editTaskTitle}
+                onChange={(e) => setEditTaskTitle(e.target.value)}
+                placeholder="Mission title"
+                className="w-full rounded-xl bg-white/[0.06] border border-[#2E8BFF]/35 px-3.5 py-2.5 text-sm font-semibold text-white placeholder:text-white/35 focus:outline-none"
+              />
+              <input
+                type="text"
+                value={editTaskTime}
+                onChange={(e) => setEditTaskTime(e.target.value)}
+                placeholder="Time (e.g. 9:00 AM)"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none"
+              />
+              <input
+                type="text"
+                value={editTaskBenefit}
+                onChange={(e) => setEditTaskBenefit(e.target.value)}
+                placeholder="Short benefit"
+                className="w-full rounded-xl bg-white/[0.06] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditingTaskId(null)}
+                className="min-h-[42px] rounded-full bg-white/[0.08] border border-white/15 text-xs font-bold text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="min-h-[42px] rounded-full bg-[#39FF14] text-[#051404] text-xs font-extrabold"
+              >
+                Save
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* ====================================================================
-          2. MANIFESTATION / AFFIRMATIONS BANNER (With Listen / Stop Speech)
+          1. NEON DARK GREEN "TODAY'S 3 MUST-DOS" (MOVED TO TOP)
           ==================================================================== */}
-      <ManifestationBanner
-        theme={theme}
-        cards={MANIFESTATION_CARDS}
-        currentIndex={manifestIndex}
-        onAdvanceCard={onAdvanceManifestCard}
-        onPlayPop={playSoftPopSound}
+      <section
+        id="mustdos-section"
+        className="rounded-[28px] px-5 py-4 bg-gradient-to-br from-[#062411]/95 via-[#04170B]/95 to-[#020B05]/98 border border-[#39FF14]/45 shadow-[0_18px_42px_-12px_rgba(57,255,20,0.28),inset_0_1px_1px_rgba(110,255,84,0.22)]"
+      >
+        <div className="flex items-center justify-between gap-2 pb-2">
+          <h3 className="text-sm font-semibold tracking-tight text-[#B8FFB0]">
+            Today&apos;s 3 Must-Dos
+          </h3>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="font-dotmatrix text-xs text-[#39FF14] tabular-nums">
+              {mustDosDoneToday >= 3 || mustDos.every((m) => m.done)
+                ? '3 / 3'
+                : `${completedMustDosCount} / 3`}
+            </span>
+            <button
+              type="button"
+              onClick={() => mustDoInputRefs.current[0]?.focus()}
+              aria-label="Edit must-dos"
+              title="Edit must-dos"
+              className="w-6 h-6 rounded-full bg-[#39FF14]/15 border border-[#39FF14]/45 text-[#39FF14] hover:bg-[#39FF14] hover:text-[#051404] flex items-center justify-center active:scale-90 transition-colors"
+            >
+              <Pencil className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+
+        {notifBannerMsg && (
+          <p className="py-2 text-xs font-medium text-[#B8FFB0]">
+            {notifBannerMsg}
+          </p>
+        )}
+
+        <div className="divide-y divide-[#39FF14]/15">
+          {mustDos.slice(0, 3).map((box, idx) => {
+            const label = idx === 0 ? 'Now' : idx === 1 ? 'Next' : 'After';
+            const maxWords = idx === 0 ? 8 : 6;
+            const isReminderOpen = activeRemindBoxId === box.id;
+
+            return (
+              <div
+                key={box.id}
+                className="flex items-center gap-2 py-2.5 animate-manifest-card"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleToggleMustDo(box)}
+                  aria-label={`Complete ${label} must-do`}
+                  className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+                >
+                  <span
+                    className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors ${
+                      box.done
+                        ? 'bg-[#39FF14] border-[#39FF14] text-[#051404] shadow-[0_0_12px_rgba(57,255,20,0.45)]'
+                        : 'bg-transparent border-[#39FF14]/40 hover:border-[#39FF14]'
+                    }`}
+                  >
+                    {box.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                  </span>
+                </button>
+
+                <div className="flex-1 min-w-0">
+                  <input
+                    ref={(el) => {
+                      mustDoInputRefs.current[idx] = el;
+                    }}
+                    type="text"
+                    value={box.text}
+                    onChange={(e) =>
+                      handleMustDoTextChange(box.id, e.target.value, maxWords)
+                    }
+                    placeholder={`${label} priority...`}
+                    className={`w-full bg-transparent text-[15px] font-medium leading-snug text-white focus:outline-none placeholder:text-[#B8FFB0]/35 truncate ${
+                      box.done ? 'line-through text-white/40' : ''
+                    }`}
+                  />
+
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-[11px] font-medium text-[#B8FFB0]/55">
+                      {label}
+                    </span>
+
+                    {box.carryOverText && !box.done && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateMustDo(box.id, {
+                            text: box.carryOverText,
+                            carryOverText: undefined,
+                          })
+                        }
+                        className="text-[11px] font-medium text-[#39FF14]/90 hover:text-[#39FF14] transition-colors"
+                      >
+                        · Restore yesterday&apos;s
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => mustDoInputRefs.current[idx]?.focus()}
+                  aria-label={`Edit ${label} must-do`}
+                  title={`Edit ${label}`}
+                  className="w-7 h-7 rounded-full text-[#B8FFB0]/45 hover:text-[#39FF14] flex items-center justify-center shrink-0 active:scale-90 transition-colors"
+                >
+                  <Pencil className="w-3 h-3" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveRemindBoxId(isReminderOpen ? null : box.id)
+                  }
+                  aria-label={`Set reminder for ${label}`}
+                  title={
+                    box.reminderLabel
+                      ? `Reminder set for ${box.reminderLabel}`
+                      : 'Set reminder'
+                  }
+                  className={`min-h-[44px] px-2 -mr-2 flex items-center gap-1.5 shrink-0 rounded-full transition-colors active:scale-95 ${
+                    box.reminderLabel
+                      ? 'text-[#39FF14]'
+                      : isReminderOpen
+                      ? 'text-white'
+                      : 'text-[#B8FFB0]/45 hover:text-[#39FF14]'
+                  }`}
+                >
+                  {box.reminderLabel && (
+                    <span className="text-[11px] font-medium tabular-nums">
+                      {box.reminderLabel}
+                    </span>
+                  )}
+                  <Bell className="w-4 h-4" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* MINIMAL INLINE REMINDER PICKER */}
+        {activeRemindBoxId &&
+          (() => {
+            const targetBox = mustDos.find((m) => m.id === activeRemindBoxId);
+            if (!targetBox) return null;
+            const targetLabel =
+              targetBox.boxNumber === 1
+                ? 'Now'
+                : targetBox.boxNumber === 2
+                ? 'Next'
+                : 'After';
+
+            return (
+              <div className="mt-2 pt-3 border-t border-[#39FF14]/15 space-y-3 text-white">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#B8FFB0]">
+                    Remind · {targetLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveRemindBoxId(null)}
+                    className="text-white/45 hover:text-white transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRemindMode('1h')}
+                    className={`min-h-[38px] rounded-xl text-xs font-medium transition-colors ${
+                      remindMode === '1h'
+                        ? 'bg-[#39FF14] text-[#051404]'
+                        : 'bg-white/[0.06] text-white/75 hover:bg-white/10'
+                    }`}
+                  >
+                    In 1 hr
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRemindMode('evening')}
+                    className={`min-h-[38px] rounded-xl text-xs font-medium transition-colors ${
+                      remindMode === 'evening'
+                        ? 'bg-[#39FF14] text-[#051404]'
+                        : 'bg-white/[0.06] text-white/75 hover:bg-white/10'
+                    }`}
+                  >
+                    Evening
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRemindMode('custom')}
+                    className={`min-h-[38px] rounded-xl text-xs font-medium transition-colors ${
+                      remindMode === 'custom'
+                        ? 'bg-[#39FF14] text-[#051404]'
+                        : 'bg-white/[0.06] text-white/75 hover:bg-white/10'
+                    }`}
+                  >
+                    Pick time
+                  </button>
+                </div>
+
+                {remindMode === 'custom' && (
+                  <input
+                    type="time"
+                    value={customTimeVal}
+                    onChange={(e) => setCustomTimeVal(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.06] text-white text-sm font-medium focus:outline-none"
+                  />
+                )}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSetReminder(targetBox)}
+                    className="min-h-[40px] flex-1 rounded-xl bg-[#39FF14] text-[#051404] text-xs font-bold shadow-[0_0_18px_rgba(57,255,20,0.3)] active:scale-[0.99] transition-transform"
+                  >
+                    Set reminder
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { ms } = computeReminderTimestamp();
+                      downloadAlarmIcsFile(
+                        targetBox.text || `${targetLabel} Must-Do`,
+                        ms
+                      );
+                    }}
+                    className="min-h-[40px] px-3.5 rounded-xl bg-white/[0.06] text-white/80 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors"
+                    title="Download calendar alarm"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Calendar</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+      </section>
+
+      {/* ====================================================================
+          2. AFFIRMATIONS PLAYER & LUXURY VISION SLIDESHOW
+          ==================================================================== */}
+      <TeluguAffirmationsSection
+        onNavigateTab={onNavigateTab}
+        onScrollToSection={scrollToSection}
+        onQuickStartFocus={() => currentTask && handleStartNowTask(currentTask)}
       />
 
       {/* ====================================================================
-          3. REFERENCE HERO ELECTRIC COBALT-BLUE GLOW CARD (SCHEDULE)
-          Mirrors "Upcoming Payments" with Dotted Halo Ring & Dot-Matrix Numerals
+          3. CURRENT MISSION CARD (WITH SMALL PEN EDIT ICON)
           ==================================================================== */}
       <div
+        id="mission-section"
         key={currentTask?.id}
         className="animate-manifest-card sss-blue-card rounded-[30px] p-5 space-y-4"
       >
-        {/* Top Row: Title + White Circular "↗" Focus Trigger */}
         <div className="flex items-center justify-between gap-2">
-          <div>
+          <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-white/90">
               Current Mission
             </span>
+            {currentTask && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingTaskId(currentTask.id);
+                  setEditTaskTitle(currentTask.title);
+                  setEditTaskTime(currentTask.time);
+                  setEditTaskBenefit(currentTask.benefit);
+                }}
+                aria-label="Edit current mission"
+                title="Edit mission"
+                className="w-6 h-6 rounded-full bg-white/15 border border-white/25 text-white hover:bg-white hover:text-[#09090B] flex items-center justify-center active:scale-90 transition-colors"
+              >
+                <Pencil className="w-3 h-3" />
+              </button>
+            )}
           </div>
 
           {currentTask && (
@@ -645,9 +972,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           )}
         </div>
 
-        {/* Middle 3-Part Visual: Left (NOW & NEXT) | Center (Dotted Halo Ring) | Right (Dot-Matrix Date) */}
         <div className="flex items-center justify-between gap-3">
-          {/* Left: NOW & NEXT task names */}
           <div className="min-w-0 flex-1 space-y-3">
             {currentTask && (
               <div>
@@ -675,7 +1000,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             )}
           </div>
 
-          {/* Center-Right: Glowing Dotted Circular Halo Ring + Dot-Matrix Date */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="relative w-24 h-24 flex items-center justify-center">
               <svg width="96" height="96" viewBox="0 0 96 96">
@@ -714,7 +1038,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
 
-        {/* Bottom Action Row + Next After Peek */}
         {currentTask && (
           <div className="flex items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-2">
@@ -747,466 +1070,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         )}
       </div>
-
-      {/* ====================================================================
-          4. REFERENCE 2-COLUMN BENTO ROW (Smoke Points Card + Magenta Focus)
-          ==================================================================== */}
-      <CakeProgressCard
-        points={points}
-        doneCount={doneCount}
-        totalCount={tasks.length}
-        isNight={isNight}
-        onQuickStartFocus={() => currentTask && handleStartNowTask(currentTask)}
-      />
-
-      {/* ====================================================================
-          5. DARK FROSTED OBSIDIAN CARD: "TODAY'S 3 MUST-DOS"
-          ==================================================================== */}
-      <section className="sss-smoke-card rounded-[28px] p-4 space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold tracking-tight text-white leading-tight">
-              Today&apos;s 3 Must-Dos
-            </h3>
-            <p className="text-[11px] font-medium text-white/50">
-              Tap text to edit · Tap picture to add photo
-            </p>
-          </div>
-
-          <div className="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-bold text-white shrink-0 tabular-nums">
-            {mustDosDoneToday >= 3 || mustDos.every((m) => m.done)
-              ? 'All 3 Done 🎉'
-              : `${completedMustDosCount}/3 done`}
-          </div>
-        </div>
-
-        {/* Segmented Vertical Bar Progress Meter */}
-        <div className="flex items-center justify-between gap-3 px-0.5">
-          <div className="flex items-center gap-1 flex-1">
-            {Array.from({ length: totalSegments }).map((_, idx) => (
-              <span
-                key={idx}
-                className={`h-3.5 flex-1 rounded-full transition-colors duration-300 ${
-                  idx < filledSegments
-                    ? 'bg-[#2E8BFF] shadow-[0_0_8px_rgba(46,139,255,0.6)]'
-                    : 'bg-white/12'
-                }`}
-              />
-            ))}
-          </div>
-          <span className="font-dotmatrix text-xs text-white/75 shrink-0">
-            {mustDosLeft === 0 ? '+20 PTS' : `${mustDosLeft} LEFT`}
-          </span>
-        </div>
-
-        {notifBannerMsg && (
-          <div className="px-4 py-2 rounded-2xl bg-sky-500/20 border border-sky-400/35 text-sky-100 text-xs font-bold">
-            {notifBannerMsg}
-          </div>
-        )}
-
-        {/* BOX 1: BIG FULL-WIDTH BOX ("NOW") */}
-        {mustDos[0] &&
-          (() => {
-            const box1 = mustDos[0];
-            const box1Bg = box1.done
-              ? 'bg-emerald-950/70 border border-emerald-400/45 text-emerald-50'
-              : 'bg-gradient-to-br from-[#0F2C7A]/80 via-[#0C1946]/85 to-[#080B18]/95 border border-sky-400/30 text-white';
-
-            const handleBox1PhotoChange = (
-              e: React.ChangeEvent<HTMLInputElement>
-            ) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = () => {
-                const img = new Image();
-                img.onload = () => {
-                  const maxDim = 420;
-                  const scale = Math.min(
-                    1,
-                    maxDim / Math.max(img.width, img.height)
-                  );
-                  const canvas = document.createElement('canvas');
-                  canvas.width = Math.round(img.width * scale);
-                  canvas.height = Math.round(img.height * scale);
-                  const ctx = canvas.getContext('2d');
-                  if (ctx) {
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                    onUpdateMustDo(box1.id, { photoDataUrl: dataUrl });
-                    playStepChime();
-                  }
-                };
-                img.src = reader.result as string;
-              };
-              reader.readAsDataURL(file);
-            };
-
-            return (
-              <div
-                key={box1.id}
-                className={`animate-manifest-card relative rounded-[24px] p-4 overflow-hidden transition-all ${box1Bg}`}
-              >
-                <div className="flex items-stretch justify-between gap-3">
-                  <div className="flex-1 flex flex-col justify-between min-w-0 z-10 space-y-3">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-3 py-1 rounded-full bg-white text-[#09090B] text-[10px] font-extrabold tracking-wider">
-                        NOW
-                      </span>
-
-                      {box1.carryOverText && !box1.done && (
-                        <button
-                          onClick={() =>
-                            onUpdateMustDo(box1.id, {
-                              text: box1.carryOverText,
-                              carryOverText: undefined,
-                            })
-                          }
-                          className="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold"
-                        >
-                          Carry over?
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="space-y-2.5">
-                      <input
-                        type="text"
-                        value={box1.text}
-                        onChange={(e) =>
-                          handleMustDoTextChange(box1.id, e.target.value, 8)
-                        }
-                        placeholder="Tap to type must-do (up to 8 words)..."
-                        className={`w-full bg-transparent text-lg sm:text-xl font-bold text-white leading-tight focus:outline-none placeholder:text-white/40 ${
-                          box1.done ? 'line-through opacity-70' : ''
-                        }`}
-                      />
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleToggleMustDo(box1)}
-                          aria-label="Complete NOW Must-Do"
-                          className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all active:scale-90 ${
-                            box1.done
-                              ? 'bg-emerald-500 border-emerald-400 text-white'
-                              : 'bg-white border-white text-[#09090B] hover:bg-sky-100'
-                          }`}
-                        >
-                          <Check className="w-5 h-5 stroke-[3]" />
-                        </button>
-
-                        <button
-                          onClick={() =>
-                            setActiveRemindBoxId(
-                              activeRemindBoxId === box1.id ? null : box1.id
-                            )
-                          }
-                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-bold backdrop-blur-md active:scale-95 transition-transform"
-                        >
-                          <Bell className="w-3.5 h-3.5" />
-                          <span>
-                            {box1.reminderLabel
-                              ? `⏰ ${box1.reminderLabel}`
-                              : '⏰ Remind'}
-                          </span>
-                        </button>
-
-                        {box1.done && (
-                          <span className="text-xs font-bold text-emerald-300">
-                            +10 pts
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Organic Blob Picture Area */}
-                  <label
-                    title="Tap to add or change photo"
-                    style={{
-                      borderRadius: '54% 46% 42% 58% / 52% 48% 52% 48%',
-                    }}
-                    className="relative w-24 h-24 sm:w-28 sm:h-28 bg-white/10 border border-white/25 shadow-inner flex flex-col items-center justify-center shrink-0 cursor-pointer overflow-hidden self-center active:scale-95 transition-transform"
-                  >
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleBox1PhotoChange}
-                      className="hidden"
-                    />
-                    {box1.photoDataUrl ? (
-                      <img
-                        src={box1.photoDataUrl}
-                        alt="NOW Must-Do"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <>
-                        <span className="text-3xl select-none">
-                          {box1.emoji || '🍲'}
-                        </span>
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-white/60 mt-0.5">
-                          + Photo
-                        </span>
-                      </>
-                    )}
-                  </label>
-                </div>
-              </div>
-            );
-          })()}
-
-        {/* TWO SMALL BOXES SIDE BY SIDE: NEXT & AFTER */}
-        <div className="grid grid-cols-2 gap-3">
-          {mustDos.slice(1, 3).map((box, idx) => {
-            const label = idx === 0 ? 'NEXT' : 'AFTER';
-            const defaultEmoji = idx === 0 ? '💬' : '💰';
-            const cardBg = box.done
-              ? 'bg-emerald-950/70 border border-emerald-400/45 text-emerald-50'
-              : idx === 0
-              ? 'bg-white/[0.05] border border-white/15 text-white'
-              : 'bg-[#431032]/55 border border-pink-400/25 text-white';
-
-            const handleSmallPhotoChange = (
-              e: React.ChangeEvent<HTMLInputElement>
-            ) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = () => {
-                const img = new Image();
-                img.onload = () => {
-                  const maxDim = 360;
-                  const scale = Math.min(
-                    1,
-                    maxDim / Math.max(img.width, img.height)
-                  );
-                  const canvas = document.createElement('canvas');
-                  canvas.width = Math.round(img.width * scale);
-                  canvas.height = Math.round(img.height * scale);
-                  const ctx = canvas.getContext('2d');
-                  if (ctx) {
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                    onUpdateMustDo(box.id, { photoDataUrl: dataUrl });
-                    playStepChime();
-                  }
-                };
-                img.src = reader.result as string;
-              };
-              reader.readAsDataURL(file);
-            };
-
-            return (
-              <div
-                key={box.id}
-                className={`animate-manifest-card relative rounded-[22px] p-3.5 flex flex-col justify-between min-h-[168px] overflow-hidden transition-all ${cardBg}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-col items-start gap-1 z-10">
-                    <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/20 text-white text-[10px] font-bold tracking-wider">
-                      {label}
-                    </span>
-
-                    {box.carryOverText && !box.done && (
-                      <button
-                        onClick={() =>
-                          onUpdateMustDo(box.id, {
-                            text: box.carryOverText,
-                            carryOverText: undefined,
-                          })
-                        }
-                        className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[9px] font-bold"
-                      >
-                        Carry over?
-                      </button>
-                    )}
-                  </div>
-
-                  <label
-                    title="Tap to add or change photo"
-                    style={{
-                      borderRadius:
-                        idx === 0
-                          ? '56% 44% 48% 52% / 48% 54% 46% 52%'
-                          : '46% 54% 52% 48% / 54% 46% 54% 46%',
-                    }}
-                    className="relative w-14 h-14 bg-white/10 border border-white/20 shadow-inner flex flex-col items-center justify-center shrink-0 cursor-pointer overflow-hidden active:scale-95 transition-transform"
-                  >
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleSmallPhotoChange}
-                      className="hidden"
-                    />
-                    {box.photoDataUrl ? (
-                      <img
-                        src={box.photoDataUrl}
-                        alt={label}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-xl select-none">
-                        {box.emoji || defaultEmoji}
-                      </span>
-                    )}
-                  </label>
-                </div>
-
-                <div className="space-y-2 pt-2 z-10">
-                  <input
-                    type="text"
-                    value={box.text}
-                    onChange={(e) =>
-                      handleMustDoTextChange(box.id, e.target.value, 6)
-                    }
-                    placeholder="Tap to type..."
-                    className={`w-full bg-transparent text-sm font-bold text-white leading-snug focus:outline-none placeholder:text-white/40 ${
-                      box.done ? 'line-through opacity-70' : ''
-                    }`}
-                  />
-
-                  <div className="flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleToggleMustDo(box)}
-                        aria-label={`Tick ${label} Must-Do`}
-                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-all active:scale-90 ${
-                          box.done
-                            ? 'bg-emerald-500 border-emerald-400 text-white'
-                            : 'bg-white border-white text-[#09090B]'
-                        }`}
-                      >
-                        <Check className="w-4 h-4 stroke-[3]" />
-                      </button>
-
-                      <button
-                        onClick={() =>
-                          setActiveRemindBoxId(
-                            activeRemindBoxId === box.id ? null : box.id
-                          )
-                        }
-                        title="Set Reminder"
-                        className="min-h-[36px] inline-flex items-center gap-1 px-2.5 rounded-full bg-white/10 border border-white/15 text-white text-[11px] font-bold active:scale-95 transition-transform"
-                      >
-                        <span>
-                          {box.reminderLabel ? `⏰ ${box.reminderLabel}` : '⏰'}
-                        </span>
-                      </button>
-                    </div>
-
-                    {box.done && (
-                      <span className="text-[10px] font-bold text-emerald-300">
-                        +10 pts
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* REMINDER TIME PICKER PANEL */}
-        {activeRemindBoxId &&
-          (() => {
-            const targetBox = mustDos.find((m) => m.id === activeRemindBoxId);
-            if (!targetBox) return null;
-            const targetLabel =
-              targetBox.boxNumber === 1
-                ? 'NOW'
-                : targetBox.boxNumber === 2
-                ? 'NEXT'
-                : 'AFTER';
-
-            return (
-              <div className="rounded-[22px] p-4 space-y-2.5 bg-white/[0.06] border border-white/15 text-white">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span>⏰ Set alarm for {targetLabel} must-do</span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveRemindBoxId(null)}
-                    className="opacity-60 hover:opacity-100"
-                  >
-                    Close
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRemindMode('1h')}
-                    className={`min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold ${
-                      remindMode === '1h'
-                        ? 'bg-white text-[#09090B]'
-                        : 'bg-white/10 text-white'
-                    }`}
-                  >
-                    In 1 hour
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRemindMode('evening')}
-                    className={`min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold ${
-                      remindMode === 'evening'
-                        ? 'bg-white text-[#09090B]'
-                        : 'bg-white/10 text-white'
-                    }`}
-                  >
-                    This evening
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRemindMode('custom')}
-                    className={`min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold ${
-                      remindMode === 'custom'
-                        ? 'bg-white text-[#09090B]'
-                        : 'bg-white/10 text-white'
-                    }`}
-                  >
-                    Pick time
-                  </button>
-                </div>
-
-                {remindMode === 'custom' && (
-                  <input
-                    type="time"
-                    value={customTimeVal}
-                    onChange={(e) => setCustomTimeVal(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-bold"
-                  />
-                )}
-
-                <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSetReminder(targetBox)}
-                    className="min-h-[40px] flex-1 py-2 rounded-xl bg-[#2E8BFF] text-white text-xs font-extrabold shadow-2xs"
-                  >
-                    Set
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const { ms } = computeReminderTimestamp();
-                      downloadAlarmIcsFile(
-                        targetBox.text || `${targetLabel} Must-Do`,
-                        ms
-                      );
-                    }}
-                    className="min-h-[40px] px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center gap-1.5"
-                    title="Downloads a .ics alarm file for your phone"
-                  >
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Add to phone alarm</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })()}
-      </section>
     </div>
   );
 };

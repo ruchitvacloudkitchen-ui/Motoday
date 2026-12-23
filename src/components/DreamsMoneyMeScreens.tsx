@@ -7,6 +7,9 @@ import {
   Camera,
   ZoomIn,
   X,
+  Bike,
+  Truck,
+  MessageCircle,
 } from 'lucide-react';
 import {
   DreamCardItem,
@@ -313,6 +316,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
   const [formTitle, setFormTitle] = useState<string>('');
   const [formCategory, setFormCategory] = useState<DreamItemCategory>('Car');
   const [formDate, setFormDate] = useState<string>('2027-06-30');
+  const [formPlanHow, setFormPlanHow] = useState<string>('');
+  const [formPlanTime, setFormPlanTime] = useState<string>('');
+  const [formPlanPerMonth, setFormPlanPerMonth] = useState<string>('');
+  const [formPlanMore, setFormPlanMore] = useState<string>('');
   const [formPhotoPreview, setFormPhotoPreview] = useState<string>('');
 
   const cardFileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -471,6 +478,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
     setFormTitle('');
     setFormCategory(activeFilter === 'All' ? 'Car' : activeFilter);
     setFormDate('2027-06-30');
+    setFormPlanHow('');
+    setFormPlanTime('');
+    setFormPlanPerMonth('');
+    setFormPlanMore('');
     setFormPhotoPreview('');
     setFormOpen(true);
   };
@@ -481,6 +492,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
     setFormTitle(dream.title);
     setFormCategory(dream.category);
     setFormDate(dream.targetDate || '2027-06-30');
+    setFormPlanHow(dream.planHow ?? '');
+    setFormPlanTime(dream.planTime ?? '');
+    setFormPlanPerMonth(dream.planPerMonth ?? '');
+    setFormPlanMore(dream.planMore ?? '');
     setFormPhotoPreview(photoMap[dream.id] || '');
     setFormOpen(true);
   };
@@ -495,6 +510,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
         title: cleanName,
         category: formCategory,
         targetDate: formDate,
+        planHow: formPlanHow,
+        planTime: formPlanTime,
+        planPerMonth: formPlanPerMonth,
+        planMore: formPlanMore,
       });
       if (formPhotoPreview) {
         await saveDreamPhotoToDb(editingDreamId, formPhotoPreview);
@@ -515,6 +534,10 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
         zoom: 1,
         offsetX: 0,
         offsetY: 0,
+        planHow: formPlanHow,
+        planTime: formPlanTime,
+        planPerMonth: formPlanPerMonth,
+        planMore: formPlanMore,
       };
       if (formPhotoPreview) {
         await saveDreamPhotoToDb(newId, formPhotoPreview);
@@ -688,6 +711,82 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
                 {selectedDream.title}
               </h1>
 
+              {/* Compact Editable Plan Bars in Full-Screen View */}
+              <div className="mt-3 grid grid-cols-1 gap-1.5">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-[#2E8BFF]/30">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#60A5FA] w-20 shrink-0">
+                    how
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedDream.planHow ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(selectedDream.id, {
+                        planHow: e.target.value,
+                      })
+                    }
+                    placeholder={
+                      selectedDream.category === 'Gold' ? '100 grams' : 'target'
+                    }
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-[#2E8BFF]/30">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#60A5FA] w-20 shrink-0">
+                    time
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedDream.planTime ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(selectedDream.id, {
+                        planTime: e.target.value,
+                      })
+                    }
+                    placeholder={
+                      selectedDream.category === 'Gold'
+                        ? '15 Dec 2027'
+                        : 'target date'
+                    }
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-[#39FF14]/30">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#39FF14] w-20 shrink-0">
+                    per month
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedDream.planPerMonth ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(selectedDream.id, {
+                        planPerMonth: e.target.value,
+                      })
+                    }
+                    placeholder={
+                      selectedDream.category === 'Gold' ? '8 grams' : 'monthly'
+                    }
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/15">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 w-20 shrink-0">
+                    more
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedDream.planMore ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(selectedDream.id, {
+                        planMore: e.target.value,
+                      })
+                    }
+                    placeholder="write your plan"
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
+              </div>
+
               {receivedDone && (
                 <div className="mt-2 py-2.5 px-4 rounded-2xl sss-blue-card text-white text-base font-bold">
                   ✨ I am receiving this
@@ -805,6 +904,57 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
               />
             </div>
 
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#60A5FA] mb-1">
+                  How
+                </label>
+                <input
+                  type="text"
+                  placeholder="100 grams"
+                  value={formPlanHow}
+                  onChange={(e) => setFormPlanHow(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-[#2E8BFF]/30 text-xs text-white font-semibold focus:outline-none placeholder:text-white/35"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#60A5FA] mb-1">
+                  Time
+                </label>
+                <input
+                  type="text"
+                  placeholder="15 Dec 2027"
+                  value={formPlanTime}
+                  onChange={(e) => setFormPlanTime(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-[#2E8BFF]/30 text-xs text-white font-semibold focus:outline-none placeholder:text-white/35"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#39FF14] mb-1">
+                  Per month
+                </label>
+                <input
+                  type="text"
+                  placeholder="8 grams"
+                  value={formPlanPerMonth}
+                  onChange={(e) => setFormPlanPerMonth(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-[#39FF14]/30 text-xs text-white font-semibold focus:outline-none placeholder:text-white/35"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-white/60 mb-1">
+                  More
+                </label>
+                <input
+                  type="text"
+                  placeholder="write your plan"
+                  value={formPlanMore}
+                  onChange={(e) => setFormPlanMore(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/15 text-xs text-white font-semibold focus:outline-none placeholder:text-white/35"
+                />
+              </div>
+            </div>
+
             <div>
               <input
                 ref={modalFileRef}
@@ -883,111 +1033,190 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
           const pct = dream.achieved ? 100 : dream.progressPct || 35;
 
           return (
-            <div
-              key={dream.id}
-              onClick={() => {
-                if (photoUrl) {
-                  playStepChime();
-                  setSelectedDreamId(dream.id);
-                } else {
-                  cardFileInputRefs.current[dream.id]?.click();
-                }
-              }}
-              className={`sss-smoke-card relative w-full h-56 sm:h-64 rounded-[30px] overflow-hidden cursor-pointer select-none transition-all duration-300 ${
-                dream.achieved
-                  ? 'ring-2 ring-[#2E8BFF] shadow-[0_0_26px_rgba(46,139,255,0.45)]'
-                  : ''
-              }`}
-            >
-              <input
-                ref={(el) => {
-                  cardFileInputRefs.current[dream.id] = el;
+            <div key={dream.id} className="space-y-1.5">
+              <div
+                onClick={() => {
+                  if (photoUrl) {
+                    playStepChime();
+                    setSelectedDreamId(dream.id);
+                  } else {
+                    cardFileInputRefs.current[dream.id]?.click();
+                  }
                 }}
-                type="file"
-                accept="image/*"
-                onClick={(e) => e.stopPropagation()}
-                onChange={(e) =>
-                  handleSelectPhotoForDream(dream.id, e.target.files?.[0])
-                }
-                className="hidden"
-              />
-
-              {photoUrl ? (
-                <img
-                  src={photoUrl}
-                  alt={dream.title}
-                  draggable={false}
-                  style={{
-                    transform: `translate3d(${dream.offsetX || 0}px, ${
-                      dream.offsetY || 0
-                    }px, 0) scale(${dream.zoom || 1})`,
-                    transformOrigin: 'center center',
-                  }}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/80 hover:text-white transition-colors">
-                  <div className="w-14 h-14 rounded-full bg-white/[0.08] border border-white/20 flex items-center justify-center text-3xl font-light">
-                    +
-                  </div>
-                  <span className="text-sm font-bold tracking-wide">
-                    Add photo
-                  </span>
-                </div>
-              )}
-
-              <div className="font-dotmatrix absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-xs text-white tracking-wide">
-                {daysLeft} DAYS
-              </div>
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  playStepChime();
-                  setSelectedDreamId(dream.id);
-                }}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white/90 hover:text-white"
-                title="Open Dream"
+                className={`sss-smoke-card relative w-full h-56 sm:h-64 rounded-[30px] overflow-hidden cursor-pointer select-none transition-all duration-300 ${
+                  dream.achieved
+                    ? 'ring-2 ring-[#2E8BFF] shadow-[0_0_26px_rgba(46,139,255,0.45)]'
+                    : ''
+                }`}
               >
-                <Pencil className="w-4 h-4" />
-              </button>
+                <input
+                  ref={(el) => {
+                    cardFileInputRefs.current[dream.id] = el;
+                  }}
+                  type="file"
+                  accept="image/*"
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) =>
+                    handleSelectPhotoForDream(dream.id, e.target.files?.[0])
+                  }
+                  className="hidden"
+                />
 
-              <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                <div className="flex-1 px-4 py-2.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-sm font-bold text-white truncate">
-                  {dream.title}
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt={dream.title}
+                    draggable={false}
+                    style={{
+                      transform: `translate3d(${dream.offsetX || 0}px, ${
+                        dream.offsetY || 0
+                      }px, 0) scale(${dream.zoom || 1})`,
+                      transformOrigin: 'center center',
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/80 hover:text-white transition-colors">
+                    <div className="w-14 h-14 rounded-full bg-white/[0.08] border border-white/20 flex items-center justify-center text-3xl font-light">
+                      +
+                    </div>
+                    <span className="text-sm font-bold tracking-wide">
+                      Add photo
+                    </span>
+                  </div>
+                )}
+
+                <div className="font-dotmatrix absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-xs text-white tracking-wide">
+                  {daysLeft} DAYS
                 </div>
 
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    const nextAchieved = !dream.achieved;
-                    onUpdateDream(dream.id, {
-                      achieved: nextAchieved,
-                      progressPct: nextAchieved ? 100 : 50,
-                    });
-                    if (nextAchieved) {
-                      playCoinSound();
-                      onTriggerConfetti();
-                    }
+                    playStepChime();
+                    setSelectedDreamId(dream.id);
                   }}
-                  title={dream.achieved ? 'Achieved!' : 'Mark Achieved'}
-                  className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                    dream.achieved
-                      ? 'bg-white text-[#09090B] shadow-[0_0_20px_rgba(255,255,255,0.7)] scale-105'
-                      : 'bg-black/55 backdrop-blur-xl border border-white/25 text-white hover:bg-white/20'
-                  }`}
+                  className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white/90 hover:text-white"
+                  title="Open Dream"
                 >
-                  <Check className="w-4 h-4 stroke-[3]" />
+                  <Pencil className="w-4 h-4" />
                 </button>
+
+                <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                  <div className="flex-1 px-4 py-2.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-sm font-bold text-white truncate">
+                    {dream.title}
+                  </div>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const nextAchieved = !dream.achieved;
+                      onUpdateDream(dream.id, {
+                        achieved: nextAchieved,
+                        progressPct: nextAchieved ? 100 : 50,
+                      });
+                      if (nextAchieved) {
+                        playCoinSound();
+                        onTriggerConfetti();
+                      }
+                    }}
+                    title={dream.achieved ? 'Achieved!' : 'Mark Achieved'}
+                    className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                      dream.achieved
+                        ? 'bg-white text-[#09090B] shadow-[0_0_20px_rgba(255,255,255,0.7)] scale-105'
+                        : 'bg-black/55 backdrop-blur-xl border border-white/25 text-white hover:bg-white/20'
+                    }`}
+                  >
+                    <Check className="w-4 h-4 stroke-[3]" />
+                  </button>
+                </div>
+
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/15">
+                  <div
+                    style={{ width: `${pct}%` }}
+                    className={`h-full transition-all duration-500 ${
+                      dream.achieved ? 'bg-[#2E8BFF]' : 'bg-white'
+                    }`}
+                  />
+                </div>
               </div>
 
-              <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/15">
-                <div
-                  style={{ width: `${pct}%` }}
-                  className={`h-full transition-all duration-500 ${
-                    dream.achieved ? 'bg-[#2E8BFF]' : 'bg-white'
-                  }`}
-                />
+              {/* Small editable text bars below each dream */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="rounded-2xl bg-[#070B14]/85 backdrop-blur-xl border border-white/10 p-2 space-y-1.5"
+              >
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-[#2E8BFF]/25 focus-within:border-[#2E8BFF]/70 transition-colors">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#60A5FA] w-20 shrink-0">
+                    how
+                  </span>
+                  <input
+                    type="text"
+                    value={dream.planHow ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(dream.id, { planHow: e.target.value })
+                    }
+                    placeholder={
+                      dream.category === 'Gold' ? '100 grams' : 'write target'
+                    }
+                    aria-label={`${dream.title} how`}
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-[#2E8BFF]/25 focus-within:border-[#2E8BFF]/70 transition-colors">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#60A5FA] w-20 shrink-0">
+                    time
+                  </span>
+                  <input
+                    type="text"
+                    value={dream.planTime ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(dream.id, { planTime: e.target.value })
+                    }
+                    placeholder={
+                      dream.category === 'Gold' ? '15 Dec 2027' : 'target date'
+                    }
+                    aria-label={`${dream.title} time`}
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-[#39FF14]/25 focus-within:border-[#39FF14]/70 transition-colors">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#39FF14] w-20 shrink-0">
+                    per month
+                  </span>
+                  <input
+                    type="text"
+                    value={dream.planPerMonth ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(dream.id, {
+                        planPerMonth: e.target.value,
+                      })
+                    }
+                    placeholder={
+                      dream.category === 'Gold' ? '8 grams' : 'per month'
+                    }
+                    aria-label={`${dream.title} per month`}
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/15 focus-within:border-white/40 transition-colors">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 w-20 shrink-0">
+                    more
+                  </span>
+                  <input
+                    type="text"
+                    value={dream.planMore ?? ''}
+                    onChange={(e) =>
+                      onUpdateDream(dream.id, { planMore: e.target.value })
+                    }
+                    placeholder="write your plan"
+                    aria-label={`${dream.title} more`}
+                    className="w-full bg-transparent text-xs font-semibold text-white placeholder:text-white/35 focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
           );
@@ -1009,6 +1238,45 @@ export const DreamsScreen: React.FC<DreamsScreenProps> = ({
 // ============================================================================
 // TAB 3: MONEY TAB (Reference Electric Blue + Smoke + Magenta Bento Grid)
 // ============================================================================
+interface ProfitTableData {
+  orderValue: number;
+  swiggyPerOrder: number;
+  waYouPayPerOrder: number;
+  waCustomerPaysPerOrder: number;
+  tier1Orders: number;
+  tier2Orders: number;
+  tier3Orders: number;
+  swiggyM1: number;
+  waM1: number;
+  swiggyM2: number;
+  waM2: number;
+  swiggyM3: number;
+  waM3: number;
+  note: string;
+}
+
+const PROFIT_TABLE_STORAGE_KEY = 'ruchitva_profit_table_v1';
+
+const DEFAULT_PROFIT_TABLE: ProfitTableData = {
+  orderValue: 150,
+  swiggyPerOrder: 46,
+  waYouPayPerOrder: 43,
+  waCustomerPaysPerOrder: 88,
+  tier1Orders: 20,
+  tier2Orders: 40,
+  tier3Orders: 65,
+  swiggyM1: 27300,
+  waM1: 52800,
+  swiggyM2: 54600,
+  waM2: 105600,
+  swiggyM3: 88700,
+  waM3: 171600,
+  note: 'These numbers are before rent, gas and salary. To save this as a photo, take a screenshot.',
+};
+
+const formatFullINR = (value: number): string =>
+  `₹${Math.round(value).toLocaleString('en-IN')}`;
+
 interface MoneyScreenProps {
   money: MoneyStateData;
   onSaveEntry: (
@@ -1018,22 +1286,115 @@ interface MoneyScreenProps {
     saved: number,
     ordersToday: number
   ) => void;
+  onEditMoney?: (updates: {
+    loansLeft: number;
+    saved: number;
+    profit: number;
+    ordersToday: number;
+  }) => void;
   isNight: boolean;
 }
 
 export const MoneyScreen: React.FC<MoneyScreenProps> = ({
   money,
   onSaveEntry,
+  onEditMoney,
 }) => {
   const [showAddSheet, setShowAddSheet] = useState<boolean>(false);
+  const [showEditSheet, setShowEditSheet] = useState<boolean>(false);
+
   const [salesVal, setSalesVal] = useState<string>('');
   const [costsVal, setCostsVal] = useState<string>('');
   const [loanPaidVal, setLoanPaidVal] = useState<string>('');
   const [savedVal, setSavedVal] = useState<string>('');
   const [ordersTodayVal, setOrdersTodayVal] = useState<string>('');
 
+  const [editLoansVal, setEditLoansVal] = useState<string>('');
+  const [editSavedVal, setEditSavedVal] = useState<string>('');
+  const [editProfitVal, setEditProfitVal] = useState<string>('');
+  const [editOrdersVal, setEditOrdersVal] = useState<string>('');
+
+  // Editable Order Profit Table state (persisted in localStorage)
+  const [profitTable, setProfitTable] = useState<ProfitTableData>(() => {
+    try {
+      const raw = localStorage.getItem(PROFIT_TABLE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<ProfitTableData>;
+        return { ...DEFAULT_PROFIT_TABLE, ...parsed };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_PROFIT_TABLE;
+  });
+  const [showProfitTableEdit, setShowProfitTableEdit] =
+    useState<boolean>(false);
+  const [draftTable, setDraftTable] =
+    useState<ProfitTableData>(DEFAULT_PROFIT_TABLE);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        PROFIT_TABLE_STORAGE_KEY,
+        JSON.stringify(profitTable)
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [profitTable]);
+
+  const openProfitTableEdit = () => {
+    setDraftTable({ ...profitTable });
+    setShowProfitTableEdit(true);
+  };
+
+  const handleAutoCalcDraftTable = () => {
+    setDraftTable((prev) => ({
+      ...prev,
+      swiggyM1: Math.round(prev.swiggyPerOrder * prev.tier1Orders * 30),
+      waM1: Math.round(prev.waCustomerPaysPerOrder * prev.tier1Orders * 30),
+      swiggyM2: Math.round(prev.swiggyPerOrder * prev.tier2Orders * 30),
+      waM2: Math.round(prev.waCustomerPaysPerOrder * prev.tier2Orders * 30),
+      swiggyM3: Math.round(prev.swiggyPerOrder * prev.tier3Orders * 30),
+      waM3: Math.round(prev.waCustomerPaysPerOrder * prev.tier3Orders * 30),
+    }));
+  };
+
+  const handleSaveProfitTable = (e: React.FormEvent) => {
+    e.preventDefault();
+    playStepChime();
+    setProfitTable({
+      ...draftTable,
+      orderValue: Math.max(0, Number(draftTable.orderValue) || 0),
+      swiggyPerOrder: Math.max(0, Number(draftTable.swiggyPerOrder) || 0),
+      waYouPayPerOrder: Math.max(0, Number(draftTable.waYouPayPerOrder) || 0),
+      waCustomerPaysPerOrder: Math.max(
+        0,
+        Number(draftTable.waCustomerPaysPerOrder) || 0
+      ),
+      tier1Orders: Math.max(0, Number(draftTable.tier1Orders) || 0),
+      tier2Orders: Math.max(0, Number(draftTable.tier2Orders) || 0),
+      tier3Orders: Math.max(0, Number(draftTable.tier3Orders) || 0),
+      swiggyM1: Math.max(0, Number(draftTable.swiggyM1) || 0),
+      waM1: Math.max(0, Number(draftTable.waM1) || 0),
+      swiggyM2: Math.max(0, Number(draftTable.swiggyM2) || 0),
+      waM2: Math.max(0, Number(draftTable.waM2) || 0),
+      swiggyM3: Math.max(0, Number(draftTable.swiggyM3) || 0),
+      waM3: Math.max(0, Number(draftTable.waM3) || 0),
+    });
+    setShowProfitTableEdit(false);
+  };
+
   const dayOfYear = Math.floor(Date.now() / 86400000);
   const advisorQuote = MONEY_QUOTES[dayOfYear % MONEY_QUOTES.length];
+
+  const openEditSheet = () => {
+    setEditLoansVal(String(money.loansLeft ?? 0));
+    setEditSavedVal(String(money.saved ?? 0));
+    setEditProfitVal(String(money.profit ?? 0));
+    setEditOrdersVal(String(money.ordersToday ?? 0));
+    setShowEditSheet(true);
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1052,8 +1413,105 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
     setShowAddSheet(false);
   };
 
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    playStepChime();
+    onEditMoney?.({
+      loansLeft: Math.max(0, Number(editLoansVal) || 0),
+      saved: Math.max(0, Number(editSavedVal) || 0),
+      profit: Math.max(0, Number(editProfitVal) || 0),
+      ordersToday: Math.max(0, Number(editOrdersVal) || 0),
+    });
+    setShowEditSheet(false);
+  };
+
   return (
     <div className="space-y-4 pb-28 pt-2 text-white">
+      {/* EDIT MONEY MODAL */}
+      {showEditSheet && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-5">
+          <form
+            onSubmit={handleSaveEdit}
+            className="w-full max-w-sm rounded-[30px] sss-smoke-card p-6 space-y-4"
+          >
+            <h2 className="text-2xl font-bold text-center tracking-tight">
+              Edit Money
+            </h2>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
+                  Loans left
+                </label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={editLoansVal}
+                  onChange={(e) => setEditLoansVal(e.target.value)}
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
+                />
+              </div>
+
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
+                  Saved
+                </label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={editSavedVal}
+                  onChange={(e) => setEditSavedVal(e.target.value)}
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
+                />
+              </div>
+
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
+                  Profit
+                </label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={editProfitVal}
+                  onChange={(e) => setEditProfitVal(e.target.value)}
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
+                />
+              </div>
+
+              <div className="rounded-2xl p-3.5 bg-white/[0.06] border border-white/15">
+                <label className="block text-xs font-semibold text-white/65 mb-1">
+                  Orders today
+                </label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={editOrdersVal}
+                  onChange={(e) => setEditOrdersVal(e.target.value)}
+                  className="font-dotmatrix w-full bg-transparent text-2xl text-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowEditSheet(false)}
+                className="min-h-[46px] py-3 rounded-full dusk-glass text-white font-bold text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="min-h-[46px] py-3 rounded-full bg-[#39FF14] text-[#051404] font-extrabold text-sm shadow-[0_0_20px_rgba(57,255,20,0.35)]"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ADD DAILY MODAL */}
       {showAddSheet && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-5">
           <form
@@ -1150,7 +1608,7 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
         </div>
       )}
 
-      {/* Hero Electric Blue Card: Loans Left + White "↗" Add Daily Trigger */}
+      {/* Hero Electric Blue Card: Loans Left + Edit Button */}
       <div className="sss-blue-card rounded-[30px] p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-white/90">
@@ -1158,12 +1616,13 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
           </span>
           <button
             type="button"
-            onClick={() => setShowAddSheet(true)}
-            aria-label="Add daily numbers"
-            title="Add Daily"
-            className="w-10 h-10 rounded-full bg-white text-[#09090B] flex items-center justify-center text-sm font-extrabold shadow-md active:scale-95 transition-transform"
+            onClick={openEditSheet}
+            aria-label="Edit money"
+            title="Edit Money"
+            className="h-9 px-3.5 rounded-full bg-[#39FF14] text-[#051404] flex items-center gap-1.5 text-xs font-bold shadow-[0_0_16px_rgba(57,255,20,0.4)] active:scale-95 transition-transform"
           >
-            ↗
+            <Pencil className="w-3.5 h-3.5" />
+            <span>Edit</span>
           </button>
         </div>
 
@@ -1177,7 +1636,7 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
             </p>
           </div>
 
-          <div className="w-16 h-16 rounded-full border-2 border-dashed border-white/60 bg-black/25 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/70 bg-black/25 flex items-center justify-center">
             <span className="font-dotmatrix text-xs text-white">
               {money.ordersToday ?? 25} ord
             </span>
@@ -1185,31 +1644,320 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
         </div>
       </div>
 
-      {/* 2-Column Bento Row: Smoke Saved Card + Magenta Profit Card */}
+      {/* 2-Column Bento Row: Neon Blue Saved Card + Neon Green Profit Card */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="sss-smoke-card rounded-[28px] p-5 flex flex-col justify-between min-h-[132px]">
-          <span className="text-xs font-semibold text-white/70">Saved</span>
+        <div className="rounded-[28px] p-5 flex flex-col justify-between min-h-[132px] bg-[#060E1F]/90 border border-[#2E8BFF]/35 shadow-[0_14px_34px_-12px_rgba(46,139,255,0.28)]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#93C5FD]">Saved</span>
+            <button
+              type="button"
+              onClick={openEditSheet}
+              aria-label="Edit saved amount"
+              title="Edit saved"
+              className="w-6 h-6 rounded-full bg-[#2E8BFF]/15 border border-[#2E8BFF]/40 text-[#60A5FA] hover:bg-[#2E8BFF] hover:text-white flex items-center justify-center active:scale-90 transition-colors"
+            >
+              <Pencil className="w-3 h-3" />
+            </button>
+          </div>
           <div className="font-dotmatrix text-2xl sm:text-3xl text-white mt-2">
             {formatShortINR(money.saved)}
           </div>
-          <span className="text-[11px] font-medium text-white/45 mt-2">
+          <span className="text-[11px] font-medium text-[#93C5FD]/65 mt-2">
             Goal ₹5L
           </span>
         </div>
 
-        <div className="sss-magenta-card rounded-[28px] p-5 flex flex-col justify-between min-h-[132px]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-white/80">Profit</span>
-            <span className="w-2 h-2 rounded-full bg-white" />
+        <div className="rounded-[28px] p-5 flex flex-col justify-between min-h-[132px] bg-[#051408]/90 border border-[#39FF14]/40 shadow-[0_14px_34px_-12px_rgba(57,255,20,0.25)]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#B8FFB0]">Profit</span>
+            <button
+              type="button"
+              onClick={openEditSheet}
+              aria-label="Edit profit"
+              title="Edit profit"
+              className="w-6 h-6 rounded-full bg-[#39FF14]/15 border border-[#39FF14]/45 text-[#39FF14] hover:bg-[#39FF14] hover:text-[#051404] flex items-center justify-center active:scale-90 transition-colors"
+            >
+              <Pencil className="w-3 h-3" />
+            </button>
           </div>
-          <div className="font-dotmatrix text-2xl sm:text-3xl text-white mt-2">
+          <div className="font-dotmatrix text-2xl sm:text-3xl text-[#39FF14] mt-2">
             {formatShortINR(money.profit)}
           </div>
-          <span className="text-[11px] font-medium text-white/70 mt-2">
+          <span className="text-[11px] font-medium text-[#B8FFB0]/70 mt-2">
             Latest net
           </span>
         </div>
       </div>
+
+      {/* ORDER PROFIT & MONTHLY PROFIT TABLE (Neon Dark Pink Filled Card like Loans Left) */}
+      <section className="sss-neon-pink-card rounded-[30px] p-4 sm:p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm sm:text-base font-bold tracking-tight text-white">
+            Profit on one {formatFullINR(profitTable.orderValue)} order
+          </h3>
+          <button
+            type="button"
+            onClick={openProfitTableEdit}
+            aria-label="Edit profit table"
+            className="h-8 px-3 rounded-full bg-[#39FF14] text-[#051404] flex items-center gap-1.5 text-xs font-bold shrink-0 shadow-[0_0_16px_rgba(57,255,20,0.4)] transition-transform active:scale-95"
+          >
+            <Pencil className="w-3 h-3" />
+            <span>Edit</span>
+          </button>
+        </div>
+
+        {/* Row 1: Swiggy/Zomato (Neon Blue) + WhatsApp you pay transport (Neon Blue) */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="rounded-2xl px-3 py-4 text-center bg-black/40 backdrop-blur-md border border-[#60A5FA]/45 shadow-[0_0_20px_rgba(46,139,255,0.16)] flex flex-col items-center justify-center gap-1">
+            <Bike className="w-4 h-4 text-[#60A5FA]" />
+            <span className="text-[11px] font-medium text-[#BFDBFE] leading-tight">
+              Swiggy / Zomato
+            </span>
+            <span className="font-dotmatrix text-2xl text-[#60A5FA] leading-tight mt-0.5 tabular-nums">
+              {formatFullINR(profitTable.swiggyPerOrder)}
+            </span>
+          </div>
+
+          <div className="rounded-2xl px-3 py-4 text-center bg-black/40 backdrop-blur-md border border-[#60A5FA]/40 flex flex-col items-center justify-center gap-1">
+            <Truck className="w-4 h-4 text-[#60A5FA]" />
+            <span className="text-[11px] font-medium text-[#BFDBFE] leading-tight">
+              WhatsApp, you pay transport
+            </span>
+            <span className="font-dotmatrix text-2xl text-[#60A5FA] leading-tight mt-0.5 tabular-nums">
+              {formatFullINR(profitTable.waYouPayPerOrder)}
+            </span>
+          </div>
+        </div>
+
+        {/* Row 2: Full Width — WhatsApp, customer pays transport (Neon Green) */}
+        <div className="rounded-2xl px-4 py-4 text-center bg-black/40 backdrop-blur-md border border-[#39FF14]/55 shadow-[0_0_22px_rgba(57,255,20,0.18)] flex flex-col items-center justify-center gap-1">
+          <MessageCircle className="w-4 h-4 text-[#39FF14]" />
+          <span className="text-[11px] font-medium text-[#D2FFC9] leading-tight">
+            WhatsApp, customer pays transport
+          </span>
+          <span className="font-dotmatrix text-3xl text-[#39FF14] leading-tight mt-0.5 tabular-nums">
+            {formatFullINR(profitTable.waCustomerPaysPerOrder)}
+          </span>
+        </div>
+
+        {/* Monthly Profit Section */}
+        <div className="pt-1 space-y-2.5">
+          <h4 className="text-sm sm:text-base font-bold tracking-tight text-white">
+            Monthly profit ({formatFullINR(profitTable.orderValue)} order)
+          </h4>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              {
+                orders: profitTable.tier1Orders,
+                swiggy: profitTable.swiggyM1,
+                wa: profitTable.waM1,
+              },
+              {
+                orders: profitTable.tier2Orders,
+                swiggy: profitTable.swiggyM2,
+                wa: profitTable.waM2,
+              },
+              {
+                orders: profitTable.tier3Orders,
+                swiggy: profitTable.swiggyM3,
+                wa: profitTable.waM3,
+              },
+            ].map((row, idx) => (
+              <React.Fragment key={idx}>
+                <div className="rounded-2xl px-3 py-3.5 text-center bg-black/40 backdrop-blur-md border border-[#60A5FA]/40 flex flex-col items-center justify-center gap-0.5">
+                  <span className="text-[10.5px] font-medium text-[#BFDBFE] leading-tight">
+                    Swiggy/Zomato · {row.orders} a day
+                  </span>
+                  <span className="font-dotmatrix text-xl text-[#60A5FA] tabular-nums mt-0.5">
+                    {formatFullINR(row.swiggy)}
+                  </span>
+                </div>
+
+                <div className="rounded-2xl px-3 py-3.5 text-center bg-black/40 backdrop-blur-md border border-[#39FF14]/45 flex flex-col items-center justify-center gap-0.5">
+                  <span className="text-[10.5px] font-medium text-[#D2FFC9] leading-tight">
+                    WhatsApp · {row.orders} a day
+                  </span>
+                  <span className="font-dotmatrix text-xl text-[#39FF14] tabular-nums mt-0.5">
+                    {formatFullINR(row.wa)}
+                  </span>
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+
+          <p className="text-[11px] font-normal text-pink-100/80 pt-1 leading-relaxed">
+            {profitTable.note}
+          </p>
+        </div>
+      </section>
+
+      {/* EDIT PROFIT TABLE MODAL */}
+      {showProfitTableEdit && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+          <form
+            onSubmit={handleSaveProfitTable}
+            className="w-full max-w-sm rounded-[28px] bg-[#070B14] border border-[#39FF14]/35 p-5 space-y-4 shadow-2xl my-auto max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-white tracking-tight">
+                Edit Profit Table
+              </h2>
+              <button
+                type="button"
+                onClick={handleAutoCalcDraftTable}
+                className="px-3 py-1 rounded-full bg-[#2E8BFF]/20 border border-[#2E8BFF]/50 text-[#60A5FA] text-[11px] font-semibold"
+              >
+                Auto-calc
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="rounded-2xl p-3 bg-[#2E8BFF]/[0.1] border border-[#2E8BFF]/35 flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-[#93C5FD]">
+                  Order value (₹)
+                </label>
+                <input
+                  type="number"
+                  value={draftTable.orderValue}
+                  onChange={(e) =>
+                    setDraftTable((p) => ({
+                      ...p,
+                      orderValue: Number(e.target.value),
+                    }))
+                  }
+                  className="font-dotmatrix w-24 text-right bg-transparent text-xl text-white focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-2xl p-3 bg-[#2E8BFF]/[0.08] border border-[#2E8BFF]/35">
+                  <label className="block text-[11px] font-medium text-[#93C5FD] mb-1">
+                    Swiggy / Zomato (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={draftTable.swiggyPerOrder}
+                    onChange={(e) =>
+                      setDraftTable((p) => ({
+                        ...p,
+                        swiggyPerOrder: Number(e.target.value),
+                      }))
+                    }
+                    className="font-dotmatrix w-full bg-transparent text-xl text-[#60A5FA] focus:outline-none"
+                  />
+                </div>
+
+                <div className="rounded-2xl p-3 bg-[#2E8BFF]/[0.08] border border-[#2E8BFF]/35">
+                  <label className="block text-[11px] font-medium text-[#93C5FD] mb-1">
+                    WA you pay (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={draftTable.waYouPayPerOrder}
+                    onChange={(e) =>
+                      setDraftTable((p) => ({
+                        ...p,
+                        waYouPayPerOrder: Number(e.target.value),
+                      }))
+                    }
+                    className="font-dotmatrix w-full bg-transparent text-xl text-[#60A5FA] focus:outline-none"
+                  />
+                </div>
+
+                <div className="col-span-2 rounded-2xl p-3 bg-[#39FF14]/[0.1] border border-[#39FF14]/40 flex items-center justify-between gap-2">
+                  <label className="text-[11px] font-medium text-[#B8FFB0]">
+                    WA customer pays (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={draftTable.waCustomerPaysPerOrder}
+                    onChange={(e) =>
+                      setDraftTable((p) => ({
+                        ...p,
+                        waCustomerPaysPerOrder: Number(e.target.value),
+                      }))
+                    }
+                    className="font-dotmatrix w-24 text-right bg-transparent text-xl text-[#39FF14] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-1 space-y-2">
+                <span className="text-[11px] font-semibold text-white/60 block">
+                  Monthly Rows (Orders/day · Swiggy ₹ · WhatsApp ₹)
+                </span>
+
+                {(
+                  [
+                    ['tier1Orders', 'swiggyM1', 'waM1'],
+                    ['tier2Orders', 'swiggyM2', 'waM2'],
+                    ['tier3Orders', 'swiggyM3', 'waM3'],
+                  ] as const
+                ).map(([tierKey, sKey, wKey], rowIdx) => (
+                  <div
+                    key={rowIdx}
+                    className="grid grid-cols-3 gap-2 items-center"
+                  >
+                    <input
+                      type="number"
+                      aria-label={`Row ${rowIdx + 1} orders per day`}
+                      value={draftTable[tierKey]}
+                      onChange={(e) =>
+                        setDraftTable((p) => ({
+                          ...p,
+                          [tierKey]: Number(e.target.value),
+                        }))
+                      }
+                      className="font-dotmatrix px-2.5 py-2 rounded-xl bg-white/[0.06] border border-white/15 text-sm text-white text-center focus:outline-none"
+                    />
+                    <input
+                      type="number"
+                      aria-label={`Row ${rowIdx + 1} Swiggy monthly profit`}
+                      value={draftTable[sKey]}
+                      onChange={(e) =>
+                        setDraftTable((p) => ({
+                          ...p,
+                          [sKey]: Number(e.target.value),
+                        }))
+                      }
+                      className="font-dotmatrix px-2.5 py-2 rounded-xl bg-[#2E8BFF]/[0.1] border border-[#2E8BFF]/40 text-sm text-[#60A5FA] text-center focus:outline-none"
+                    />
+                    <input
+                      type="number"
+                      aria-label={`Row ${rowIdx + 1} WhatsApp monthly profit`}
+                      value={draftTable[wKey]}
+                      onChange={(e) =>
+                        setDraftTable((p) => ({
+                          ...p,
+                          [wKey]: Number(e.target.value),
+                        }))
+                      }
+                      className="font-dotmatrix px-2.5 py-2 rounded-xl bg-[#39FF14]/[0.1] border border-[#39FF14]/40 text-sm text-[#39FF14] text-center focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowProfitTableEdit(false)}
+                className="min-h-[44px] py-2.5 rounded-full bg-white/[0.08] border border-white/15 text-white font-bold text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] py-2.5 rounded-full bg-[#39FF14] text-[#051404] font-extrabold text-sm shadow-[0_0_20px_rgba(57,255,20,0.35)]"
+              >
+                Save Table
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Weekly Activity Bar Chart Card (Smoke Glass) */}
       <div className="sss-smoke-card rounded-[28px] p-5">
@@ -1217,9 +1965,20 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
           <span className="text-sm font-bold tracking-tight text-white">
             Weekly Flow
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-[11px] font-semibold text-white/75 tabular-nums">
-            This week
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-full bg-[#2E8BFF]/15 border border-[#2E8BFF]/35 text-[11px] font-semibold text-[#93C5FD] tabular-nums">
+              This week
+            </span>
+            <button
+              type="button"
+              onClick={openEditSheet}
+              aria-label="Edit weekly flow"
+              title="Edit money"
+              className="w-6 h-6 rounded-full bg-[#2E8BFF]/15 border border-[#2E8BFF]/40 text-[#60A5FA] hover:bg-[#2E8BFF] hover:text-white flex items-center justify-center active:scale-90 transition-colors"
+            >
+              <Pencil className="w-3 h-3" />
+            </button>
+          </div>
         </div>
 
         <div className="flex items-end justify-between gap-2.5 h-28 px-2">
@@ -1234,9 +1993,9 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
                   background:
                     idx % 2 === 0
                       ? 'linear-gradient(180deg, #60A5FA 0%, #1D4ED8 100%)'
-                      : 'linear-gradient(180deg, #F472B6 0%, #9D174D 100%)',
+                      : 'linear-gradient(180deg, #39FF14 0%, #15803D 100%)',
                 }}
-                className="w-full max-w-[24px] rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(46,139,255,0.3)]"
+                className="w-full max-w-[24px] rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(46,139,255,0.25)]"
               />
               <span className="font-dotmatrix text-[11px] text-white/60">
                 {bar.day}
@@ -1246,12 +2005,24 @@ export const MoneyScreen: React.FC<MoneyScreenProps> = ({
         </div>
       </div>
 
-      <button
-        onClick={() => setShowAddSheet(true)}
-        className="w-full min-h-[50px] py-3.5 rounded-full bg-white text-[#09090B] font-extrabold text-sm shadow-[0_10px_28px_rgba(46,139,255,0.3)] active:scale-[0.99] transition-transform"
-      >
-        Add Daily
-      </button>
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={openEditSheet}
+          className="min-h-[50px] py-3.5 rounded-full bg-[#2E8BFF]/15 border border-[#2E8BFF]/45 text-[#93C5FD] font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+        >
+          <Pencil className="w-4 h-4 text-[#60A5FA]" />
+          <span>Edit Money</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowAddSheet(true)}
+          className="min-h-[50px] py-3.5 rounded-full bg-[#39FF14] text-[#051404] font-extrabold text-sm shadow-[0_10px_28px_rgba(57,255,20,0.3)] active:scale-[0.99] transition-transform"
+        >
+          Add Daily
+        </button>
+      </div>
 
       <p className="text-center text-xs font-medium text-white/55 pt-1">
         “{advisorQuote.quote}” — {advisorQuote.author}
